@@ -8,7 +8,6 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Lightbox from "@/components/ui/Lightbox";
 import FullBleedRule from "@/components/ui/FullBleedRule";
-import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -53,7 +52,6 @@ export default function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <div className="min-h-screen bg-bg-primary text-text-light flex flex-col">
-      <ScrollProgressBar />
       <Header />
 
       <main className="flex-1 pt-28 pb-20 md:pt-32 md:pb-24">

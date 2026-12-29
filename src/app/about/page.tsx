@@ -4,7 +4,6 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Contact from "@/components/sections/Contact";
 import FullBleedRule from "@/components/ui/FullBleedRule";
-import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import LazyImage from "@/components/ui/LazyImage";
 import StoryChapter from "@/components/ui/StoryChapter";
 import { WordReveal, TextReveal } from "@/components/ui/TextReveal";
@@ -16,7 +15,6 @@ export default function AboutPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-bg-primary text-text-light">
-      <ScrollProgressBar />
       <Header />
 
       <main className="flex-1 pt-28 md:pt-32">
