@@ -1,105 +1,102 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { ArrowDownRight, Play } from "lucide-react";
 import MagneticButton from "../ui/MagneticButton";
-import { ArrowDown } from "lucide-react";
+import { TextReveal, WordReveal } from "../ui/TextReveal";
+import { smoothScrollTo } from "../providers/LenisProvider";
+import { EASE_OUT_EXPO } from "@/lib/motion";
 
 export default function Hero() {
-  const handleScrollTo = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.5,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.25, 1, 0.5, 1] as const },
-    },
-  };
-
   return (
     <section className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-black select-none">
-      {/* Background Video */}
-      <div className="absolute inset-0 w-full h-full object-cover">
+      {/* Background Video with gentle settle scale */}
+      <motion.div
+        initial={{ scale: 1.08, opacity: 0.35 }}
+        animate={{ scale: 1.02, opacity: 1 }}
+        transition={{ duration: 1.6, ease: EASE_OUT_EXPO }}
+        className="absolute inset-0 w-full h-full will-change-transform"
+      >
         <video
           autoPlay
           muted
           loop
           playsInline
-          className="w-full h-full object-cover opacity-50 scale-105"
+          className="w-full h-full object-cover opacity-55"
           src="/photos/WhatsApp%20Video%202026-07-16%20at%205.59.35%20PM.mp4"
         />
-        {/* Dark radial overlay for dramatic light focus */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/40 to-[#0A0A0A]/70" />
-      </div>
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, var(--bg-primary) 0%, rgba(10,10,10,0.42) 50%, rgba(10,10,10,0.72) 100%)",
+          }}
+        />
+      </motion.div>
 
       {/* Main Content */}
       <div className="relative z-10 text-center max-w-4xl px-6 flex flex-col items-center">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-col items-center gap-4"
-        >
-          {/* Slogan Top */}
-          <motion.span
-            variants={itemVariants}
-            className="text-xs md:text-sm uppercase tracking-[0.3em] text-accent-gold font-mono font-medium"
+        <div className="flex flex-col items-center gap-5">
+          {/* Quiet descriptor */}
+          <TextReveal
+            immediate
+            delay={0.1}
+            className="text-xs md:text-sm tracking-[0.22em] text-[#c9a24b] font-mono uppercase"
           >
-            Mobile Photography Hobbyist
-          </motion.span>
+            Gujarat, India · Mobile archive
+          </TextReveal>
 
-          {/* Title */}
-          <motion.h1
-            variants={itemVariants}
-            className="text-4xl md:text-7xl font-serif font-light text-white tracking-wider uppercase leading-none"
-          >
-            Jignesh Prajapati
-          </motion.h1>
+          {/* Masked word-by-word title */}
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-serif font-normal text-white tracking-[-0.02em] leading-[1.06]">
+            <WordReveal
+              text="Jignesh Prajapati"
+              immediate
+              delay={0.22}
+              stagger={0.09}
+            />
+          </h1>
 
-          {/* Subheading */}
-          <motion.p
-            variants={itemVariants}
-            className="text-sm md:text-lg text-text-muted max-w-xl font-light mt-2 tracking-wide"
+          {/* Masked subheading */}
+          <TextReveal
+            immediate
+            delay={0.42}
+            className="text-sm md:text-lg text-white/75 max-w-xl font-light leading-relaxed"
           >
-            A collection of moments captured with Samsung S21 FE & S24 Ultra.
-          </motion.p>
+            Everyday frames captured on Samsung Galaxy S21 FE &amp; S24 Ultra.
+          </TextReveal>
 
           {/* Action Buttons */}
           <motion.div
-            variants={itemVariants}
-            className="flex flex-wrap justify-center gap-4 mt-8"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.56, ease: EASE_OUT_EXPO }}
+            className="flex flex-wrap justify-center gap-4 mt-4"
           >
             <MagneticButton
-              onClick={() => handleScrollTo("gallery")}
-              className="px-8 py-3.5 bg-accent-gold text-[#0A0A0A] hover:bg-white transition-colors duration-300 rounded-full text-xs uppercase tracking-widest font-semibold"
+              onClick={() => smoothScrollTo("#gallery")}
+              className="group px-7 py-3.5 bg-[#c9a24b] text-[#161513] hover:bg-white transition-colors duration-200 rounded-full text-xs uppercase tracking-widest font-semibold gap-2"
             >
-              Explore Photos
+              <span>Explore photos</span>
+              <ArrowDownRight
+                size={15}
+                strokeWidth={2}
+                className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+              />
             </MagneticButton>
 
             <MagneticButton
-              onClick={() => handleScrollTo("videos")}
-              className="px-8 py-3.5 border border-white/20 hover:border-accent-gold text-white hover:text-accent-gold rounded-full text-xs uppercase tracking-widest font-semibold transition-all duration-300"
+              onClick={() => smoothScrollTo("#videos")}
+              className="group px-7 py-3.5 border border-white/25 hover:border-[#c9a24b] text-white hover:text-[#c9a24b] rounded-full text-xs uppercase tracking-widest font-semibold transition-colors duration-200 gap-2"
             >
-              Watch Videos
+              <Play
+                size={13}
+                strokeWidth={2}
+                className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
+              />
+              <span>Watch videos</span>
             </MagneticButton>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
