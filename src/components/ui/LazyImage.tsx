@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { EASE_OUT_EXPO } from "@/lib/motion";
+import { EASE_OUT_EXPO, usePrefersReducedMotion } from "@/lib/motion";
 
 interface LazyImageProps {
   src: string;
@@ -16,6 +16,7 @@ interface LazyImageProps {
 /**
  * Zero-CLS lazy-load image reveal: a calm tonal plate settles away
  * with an exponential ease-out curve once the image finishes decoding.
+ * With reduced motion enabled, images display immediately with no scale or fade.
  */
 export default function LazyImage({
   src,
@@ -27,6 +28,7 @@ export default function LazyImage({
 }: LazyImageProps) {
   const imgRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const el = imgRef.current;
@@ -35,9 +37,26 @@ export default function LazyImage({
     }
   }, [src]);
 
+  if (reducedMotion) {
+    return (
+      <span className="relative block w-full h-full overflow-hidden bg-bg-raised">
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={loading}
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          className={`w-full h-full object-cover block ${className}`}
+        />
+      </span>
+    );
+  }
+
   return (
     <span className="relative block w-full h-full overflow-hidden bg-bg-raised">
-      {/* Quiet darkroom tonal veil fading out smoothly on load */}
       <motion.span
         aria-hidden="true"
         initial={false}

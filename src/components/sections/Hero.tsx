@@ -1,27 +1,49 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowDownRight, Play } from "lucide-react";
 import MagneticButton from "../ui/MagneticButton";
 import { TextReveal, WordReveal } from "../ui/TextReveal";
 import { smoothScrollTo } from "../providers/LenisProvider";
-import { EASE_OUT_EXPO } from "@/lib/motion";
+import { EASE_OUT_EXPO, usePrefersReducedMotion } from "@/lib/motion";
+import { localImages } from "@/data/mediaData";
+
+const heroPoster = localImages[2]?.src ?? localImages[0]?.src;
 
 export default function Hero() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (reducedMotion) {
+      video.pause();
+    } else {
+      video.play().catch(() => {});
+    }
+  }, [reducedMotion]);
+
   return (
     <section className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-black select-none">
-      {/* Background Video with gentle settle scale */}
+      {/* Background Video (paused to static poster when reduced motion is enabled) */}
       <motion.div
-        initial={{ scale: 1.08, opacity: 0.35 }}
+        initial={reducedMotion ? false : { scale: 1.08, opacity: 0.35 }}
         animate={{ scale: 1.02, opacity: 1 }}
-        transition={{ duration: 1.6, ease: EASE_OUT_EXPO }}
+        transition={
+          reducedMotion ? { duration: 0 } : { duration: 1.6, ease: EASE_OUT_EXPO }
+        }
         className="absolute inset-0 w-full h-full will-change-transform"
       >
         <video
-          autoPlay
+          ref={videoRef}
+          autoPlay={!reducedMotion}
           muted
           loop
           playsInline
+          poster={heroPoster}
+          preload={reducedMotion ? "none" : "metadata"}
           className="w-full h-full object-cover opacity-55"
           src="/photos/WhatsApp%20Video%202026-07-16%20at%205.59.35%20PM.mp4"
         />
@@ -37,7 +59,6 @@ export default function Hero() {
       {/* Main Content */}
       <div className="relative z-10 text-center max-w-4xl px-6 flex flex-col items-center">
         <div className="flex flex-col items-center gap-5">
-          {/* Quiet descriptor */}
           <TextReveal
             immediate
             delay={0.1}
@@ -46,7 +67,6 @@ export default function Hero() {
             Gujarat, India · Mobile archive
           </TextReveal>
 
-          {/* Masked word-by-word title */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-serif font-normal text-white tracking-[-0.02em] leading-[1.06]">
             <WordReveal
               text="Jignesh Prajapati"
@@ -56,7 +76,6 @@ export default function Hero() {
             />
           </h1>
 
-          {/* Masked subheading */}
           <TextReveal
             immediate
             delay={0.42}
@@ -65,11 +84,14 @@ export default function Hero() {
             Everyday frames captured on Samsung Galaxy S21 FE &amp; S24 Ultra.
           </TextReveal>
 
-          {/* Action Buttons */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.56, ease: EASE_OUT_EXPO }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { duration: 0.75, delay: 0.56, ease: EASE_OUT_EXPO }
+            }
             className="flex flex-wrap justify-center gap-4 mt-4"
           >
             <MagneticButton

@@ -18,7 +18,7 @@ import Lightbox from "../ui/Lightbox";
 import StoryChapter from "../ui/StoryChapter";
 import LazyImage from "../ui/LazyImage";
 import { WordReveal, TextReveal } from "../ui/TextReveal";
-import { SPRING_TAB, SPRING_ICON } from "@/lib/motion";
+import { SPRING_TAB, SPRING_ICON, usePrefersReducedMotion } from "@/lib/motion";
 
 const categoryOptions = [
   { id: "all", label: "All", icon: Images },
@@ -30,6 +30,7 @@ const categoryOptions = [
 
 export default function Gallery() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const reducedMotion = usePrefersReducedMotion();
 
   const [lightbox, setLightbox] = useState<{
     isOpen: boolean;
@@ -121,15 +122,15 @@ export default function Gallery() {
                 >
                   {active && (
                     <motion.span
-                      layoutId="homeGalleryFilterPill"
-                      transition={SPRING_TAB}
+                      layoutId={reducedMotion ? undefined : "homeGalleryFilterPill"}
+                      transition={reducedMotion ? { duration: 0 } : SPRING_TAB}
                       className="absolute inset-0 rounded-lg bg-accent-gold"
                     />
                   )}
                   <motion.span
                     className="relative z-10 inline-flex"
-                    animate={{ scale: active ? 1.08 : 1 }}
-                    transition={SPRING_ICON}
+                    animate={reducedMotion ? { scale: 1 } : { scale: active ? 1.08 : 1 }}
+                    transition={reducedMotion ? { duration: 0 } : SPRING_ICON}
                   >
                     <Icon size={14} strokeWidth={1.6} />
                   </motion.span>

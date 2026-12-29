@@ -22,7 +22,7 @@ import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import LazyImage from "@/components/ui/LazyImage";
 import StoryChapter from "@/components/ui/StoryChapter";
 import { WordReveal, TextReveal } from "@/components/ui/TextReveal";
-import { SPRING_TAB, SPRING_ICON } from "@/lib/motion";
+import { SPRING_TAB, SPRING_ICON, usePrefersReducedMotion } from "@/lib/motion";
 
 const categoryOptions = [
   { id: "all", label: "All", icon: Images },
@@ -34,6 +34,7 @@ const categoryOptions = [
 
 export default function GalleryPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const reducedMotion = usePrefersReducedMotion();
   const [lightbox, setLightbox] = useState<{
     isOpen: boolean;
     currentIndex: number;
@@ -137,15 +138,15 @@ export default function GalleryPage() {
                   >
                     {active && (
                       <motion.span
-                        layoutId="archiveGalleryFilterPill"
-                        transition={SPRING_TAB}
+                        layoutId={reducedMotion ? undefined : "archiveGalleryFilterPill"}
+                        transition={reducedMotion ? { duration: 0 } : SPRING_TAB}
                         className="absolute inset-0 rounded-lg bg-accent-gold"
                       />
                     )}
                     <motion.span
                       className="relative z-10 inline-flex"
-                      animate={{ scale: active ? 1.08 : 1 }}
-                      transition={SPRING_ICON}
+                      animate={reducedMotion ? { scale: 1 } : { scale: active ? 1.08 : 1 }}
+                      transition={reducedMotion ? { duration: 0 } : SPRING_ICON}
                     >
                       <Icon size={14} strokeWidth={1.6} />
                     </motion.span>

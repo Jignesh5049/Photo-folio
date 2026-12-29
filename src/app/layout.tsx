@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/providers/LenisProvider";
+import MotionProvider from "@/components/providers/MotionProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -86,7 +87,9 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-bg-primary text-text-light font-sans min-h-full flex flex-col">
-        <LenisProvider>{children}</LenisProvider>
+        <MotionProvider>
+          <LenisProvider>{children}</LenisProvider>
+        </MotionProvider>
       </body>
     </html>
   );

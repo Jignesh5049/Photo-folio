@@ -14,7 +14,12 @@ import {
   User,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { EASE_OUT_EXPO, SPRING_TAB, SPRING_ICON } from "@/lib/motion";
+import {
+  EASE_OUT_EXPO,
+  SPRING_TAB,
+  SPRING_ICON,
+  usePrefersReducedMotion,
+} from "@/lib/motion";
 
 interface NavLink {
   label: string;
@@ -36,6 +41,7 @@ export default function Header() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const pathname = usePathname();
   const router = useRouter();
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -78,9 +84,24 @@ export default function Header() {
       : pathname.startsWith(link.href);
   };
 
-  // Concentric water-ripple theme toggle wave effect (curved ease-out)
+  const applyTheme = (nextTheme: "dark" | "light") => {
+    if (nextTheme === "light") {
+      document.documentElement.classList.add("light-mode");
+    } else {
+      document.documentElement.classList.remove("light-mode");
+    }
+    window.localStorage.setItem("theme", nextTheme);
+    setTheme(nextTheme);
+  };
+
+  // Concentric water-ripple theme toggle wave effect (instant swap when reduced motion is enabled)
   const toggleThemeWithRipple = (e: React.MouseEvent<HTMLButtonElement>) => {
     const nextTheme = theme === "dark" ? "light" : "dark";
+
+    if (reducedMotion) {
+      applyTheme(nextTheme);
+      return;
+    }
 
     const x = e.clientX;
     const y = e.clientY;
@@ -123,13 +144,7 @@ export default function Header() {
     }, 30);
 
     setTimeout(() => {
-      if (nextTheme === "light") {
-        document.documentElement.classList.add("light-mode");
-      } else {
-        document.documentElement.classList.remove("light-mode");
-      }
-      window.localStorage.setItem("theme", nextTheme);
-      setTheme(nextTheme);
+      applyTheme(nextTheme);
     }, 380);
 
     setTimeout(() => {
@@ -144,6 +159,9 @@ export default function Header() {
   };
 
   const overDarkHero = pathname === "/" && !isScrolled && !mobileMenuOpen;
+  const iconTransition = reducedMotion ? { duration: 0 } : SPRING_ICON;
+  const tabTransition = reducedMotion ? { duration: 0 } : SPRING_TAB;
+  const instantZero = { duration: 0 };
 
   return (
     <>
@@ -167,16 +185,16 @@ export default function Header() {
               width={225}
               height={225}
               alt="JP Logo"
-              whileHover={{ rotate: -6, scale: 1.06 }}
-              whileTap={{ scale: 0.94 }}
-              transition={SPRING_ICON}
+              whileHover={reducedMotion ? undefined : { rotate: -6, scale: 1.06 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+              transition={iconTransition}
               className={`h-8 w-8 object-contain ${
                 overDarkHero ? "invert" : "logo-mark"
               }`}
             />
           </Link>
 
-          {/* Desktop Navigation with animated icons & sliding shared indicator */}
+          {/* Desktop Navigation */}
           <nav
             className="hidden md:flex items-center gap-1"
             onMouseLeave={() => setHoveredHref(null)}
@@ -204,8 +222,8 @@ export default function Header() {
                 >
                   {active && (
                     <motion.span
-                      layoutId="activeNavPill"
-                      transition={SPRING_TAB}
+                      layoutId={reducedMotion ? undefined : "activeNavPill"}
+                      transition={tabTransition}
                       className={`absolute inset-0 rounded-full ${
                         overDarkHero
                           ? "bg-white/15 border border-white/20"
@@ -215,19 +233,23 @@ export default function Header() {
                   )}
                   <motion.span
                     className="relative z-10 inline-flex"
-                    animate={{
-                      y: hovered ? -1.5 : 0,
-                      scale: hovered || active ? 1.08 : 1,
-                    }}
-                    transition={SPRING_ICON}
+                    animate={
+                      reducedMotion
+                        ? { y: 0, scale: 1 }
+                        : {
+                            y: hovered ? -1.5 : 0,
+                            scale: hovered || active ? 1.08 : 1,
+                          }
+                    }
+                    transition={iconTransition}
                   >
                     <Icon size={14} strokeWidth={1.6} />
                   </motion.span>
                   <span className="relative z-10 font-medium">{link.label}</span>
                   {active && (
                     <motion.span
-                      layoutId="activeNavUnderline"
-                      transition={SPRING_TAB}
+                      layoutId={reducedMotion ? undefined : "activeNavUnderline"}
+                      transition={tabTransition}
                       className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-accent-gold"
                     />
                   )}
@@ -236,14 +258,14 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Desktop Theme Toggle with smooth rotating icon morph */}
+          {/* Desktop Theme Toggle */}
           <div className="hidden md:flex items-center">
             <motion.button
               type="button"
               onClick={toggleThemeWithRipple}
-              whileHover={{ scale: 1.06 }}
-              whileTap={{ scale: 0.92 }}
-              transition={SPRING_ICON}
+              whileHover={reducedMotion ? undefined : { scale: 1.06 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+              transition={iconTransition}
               className={`w-9 h-9 rounded-full border flex items-center justify-center overflow-hidden transition-colors duration-200 ${
                 overDarkHero
                   ? "text-white/85 border-white/25 hover:bg-white/10"
@@ -252,22 +274,30 @@ export default function Header() {
               title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  initial={{ rotate: -60, opacity: 0, scale: 0.7 }}
-                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                  exit={{ rotate: 60, opacity: 0, scale: 0.7 }}
-                  transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-                  className="inline-flex"
-                >
-                  {theme === "dark" ? (
-                    <Sun size={15} strokeWidth={1.6} />
-                  ) : (
-                    <Moon size={15} strokeWidth={1.6} />
-                  )}
-                </motion.span>
-              </AnimatePresence>
+              {reducedMotion ? (
+                theme === "dark" ? (
+                  <Sun size={15} strokeWidth={1.6} />
+                ) : (
+                  <Moon size={15} strokeWidth={1.6} />
+                )
+              ) : (
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    initial={{ rotate: -60, opacity: 0, scale: 0.7 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 60, opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+                    className="inline-flex"
+                  >
+                    {theme === "dark" ? (
+                      <Sun size={15} strokeWidth={1.6} />
+                    ) : (
+                      <Moon size={15} strokeWidth={1.6} />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+              )}
             </motion.button>
           </div>
 
@@ -276,8 +306,8 @@ export default function Header() {
             <motion.button
               type="button"
               onClick={toggleThemeWithRipple}
-              whileTap={{ scale: 0.92 }}
-              transition={SPRING_ICON}
+              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+              transition={iconTransition}
               className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors duration-200 ${
                 overDarkHero
                   ? "text-white/85 border-white/25"
@@ -285,29 +315,18 @@ export default function Header() {
               }`}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  initial={{ rotate: -60, opacity: 0, scale: 0.7 }}
-                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                  exit={{ rotate: 60, opacity: 0, scale: 0.7 }}
-                  transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
-                  className="inline-flex"
-                >
-                  {theme === "dark" ? (
-                    <Sun size={15} strokeWidth={1.6} />
-                  ) : (
-                    <Moon size={15} strokeWidth={1.6} />
-                  )}
-                </motion.span>
-              </AnimatePresence>
+              {theme === "dark" ? (
+                <Sun size={15} strokeWidth={1.6} />
+              ) : (
+                <Moon size={15} strokeWidth={1.6} />
+              )}
             </motion.button>
 
             <motion.button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              whileTap={{ scale: 0.92 }}
-              transition={SPRING_ICON}
+              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+              transition={iconTransition}
               className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors duration-200 ${
                 overDarkHero
                   ? "text-white border-white/25"
@@ -316,38 +335,34 @@ export default function Header() {
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={mobileMenuOpen ? "close" : "menu"}
-                  initial={{ rotate: -45, opacity: 0, scale: 0.75 }}
-                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                  exit={{ rotate: 45, opacity: 0, scale: 0.75 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                  className="inline-flex"
-                >
-                  {mobileMenuOpen ? (
-                    <X size={18} strokeWidth={1.6} />
-                  ) : (
-                    <Menu size={18} strokeWidth={1.6} />
-                  )}
-                </motion.span>
-              </AnimatePresence>
+              {mobileMenuOpen ? (
+                <X size={18} strokeWidth={1.6} />
+              ) : (
+                <Menu size={18} strokeWidth={1.6} />
+              )}
             </motion.button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Drawer Menu with curved stagger reveal */}
+      {/* Mobile Drawer Menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+            exit={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+            transition={
+              reducedMotion
+                ? instantZero
+                : { duration: 0.35, ease: EASE_OUT_EXPO }
+            }
             className="fixed inset-0 z-[998] modal-surface backdrop-blur-lg flex flex-col justify-center items-center md:hidden"
           >
-            <nav className="flex flex-col items-center gap-6" aria-label="Mobile navigation">
+            <nav
+              className="flex flex-col items-center gap-6"
+              aria-label="Mobile navigation"
+            >
               {navLinks.map((link, idx) => {
                 const Icon = link.icon;
                 const active = isLinkActive(link);
@@ -356,14 +371,18 @@ export default function Header() {
                     key={link.label}
                     href={link.href}
                     onClick={(e) => handleLinkClick(e, link)}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={reducedMotion ? false : { opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 12 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: idx * 0.055,
-                      ease: EASE_OUT_EXPO,
-                    }}
+                    exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                    transition={
+                      reducedMotion
+                        ? instantZero
+                        : {
+                            duration: 0.5,
+                            delay: idx * 0.055,
+                            ease: EASE_OUT_EXPO,
+                          }
+                    }
                     className={`inline-flex items-center gap-3 text-2xl font-serif py-2 transition-colors duration-200 ${
                       active
                         ? "text-accent-gold"

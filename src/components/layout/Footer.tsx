@@ -7,9 +7,10 @@ import { personalInfo } from "@/data/portfolioData";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 import FullBleedRule from "@/components/ui/FullBleedRule";
 import { smoothScrollTo } from "@/components/providers/LenisProvider";
-import { SPRING_ICON } from "@/lib/motion";
+import { SPRING_ICON, usePrefersReducedMotion } from "@/lib/motion";
 
 export default function Footer() {
+  const reducedMotion = usePrefersReducedMotion();
   return (
     <footer className="bg-bg-deep">
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-16">
@@ -39,9 +40,9 @@ export default function Footer() {
                 href={personalInfo.socialLinks.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.94 }}
-                transition={SPRING_ICON}
+                whileHover={reducedMotion ? undefined : { y: -2 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+                transition={reducedMotion ? { duration: 0 } : SPRING_ICON}
                 className="w-9 h-9 ui-control bg-bg-secondary text-text-secondary hover:text-text-light hover:bg-bg-raised transition-colors duration-200 flex items-center justify-center"
                 aria-label="Instagram"
               >
@@ -51,9 +52,9 @@ export default function Footer() {
                 href={personalInfo.socialLinks.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.94 }}
-                transition={SPRING_ICON}
+                whileHover={reducedMotion ? undefined : { y: -2 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+                transition={reducedMotion ? { duration: 0 } : SPRING_ICON}
                 className="w-9 h-9 ui-control bg-bg-secondary text-text-secondary hover:text-text-light hover:bg-bg-raised transition-colors duration-200 flex items-center justify-center"
                 aria-label="YouTube"
               >

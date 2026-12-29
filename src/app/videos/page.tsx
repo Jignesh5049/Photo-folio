@@ -16,12 +16,15 @@ import FullBleedRule from "@/components/ui/FullBleedRule";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import StoryChapter from "@/components/ui/StoryChapter";
 import { WordReveal, TextReveal } from "@/components/ui/TextReveal";
+import { usePrefersReducedMotion } from "@/lib/motion";
 
 export default function VideosPage() {
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
   const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
+  const reducedMotion = usePrefersReducedMotion();
 
   const handleMouseEnter = (id: string) => {
+    if (reducedMotion) return;
     const video = videoRefs.current[id];
     if (video) {
       video.play().catch(() => {});

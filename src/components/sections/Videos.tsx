@@ -12,10 +12,12 @@ import {
 import VideoModal from "../ui/VideoModal";
 import StoryChapter from "../ui/StoryChapter";
 import { WordReveal, TextReveal } from "../ui/TextReveal";
+import { usePrefersReducedMotion } from "@/lib/motion";
 
 export default function Videos() {
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
   const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
+  const reducedMotion = usePrefersReducedMotion();
 
   const homepageVideos = useMemo(() => {
     const landscape = allVideos
@@ -28,6 +30,7 @@ export default function Videos() {
   }, []);
 
   const handleMouseEnter = (id: string) => {
+    if (reducedMotion) return;
     const video = videoRefs.current[id];
     if (video) {
       video.play().catch(() => {});

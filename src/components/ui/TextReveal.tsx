@@ -2,7 +2,11 @@
 
 import { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { EASE_OUT_EXPO, VIEWPORT_ONCE } from "@/lib/motion";
+import {
+  EASE_OUT_EXPO,
+  VIEWPORT_ONCE,
+  usePrefersReducedMotion,
+} from "@/lib/motion";
 
 interface TextRevealProps {
   children: ReactNode;
@@ -13,6 +17,7 @@ interface TextRevealProps {
 
 /**
  * Masked line reveal animating only transform + opacity (zero CLS).
+ * Renders immediately without transform animation when reduced motion is enabled.
  */
 export function TextReveal({
   children,
@@ -20,6 +25,12 @@ export function TextReveal({
   delay = 0,
   immediate = false,
 }: TextRevealProps) {
+  const reducedMotion = usePrefersReducedMotion();
+
+  if (reducedMotion) {
+    return <span className={`block ${className}`}>{children}</span>;
+  }
+
   return (
     <span className={`block overflow-hidden ${className}`}>
       <motion.span
@@ -50,6 +61,7 @@ interface WordRevealProps {
 
 /**
  * Curved word-by-word masked reveal for editorial titles and statements.
+ * Renders immediately without transform animation when reduced motion is enabled.
  */
 export function WordReveal({
   text,
@@ -58,6 +70,12 @@ export function WordReveal({
   stagger = 0.045,
   immediate = false,
 }: WordRevealProps) {
+  const reducedMotion = usePrefersReducedMotion();
+
+  if (reducedMotion) {
+    return <span className={`inline ${className}`}>{text}</span>;
+  }
+
   const words = text.split(" ");
 
   return (
