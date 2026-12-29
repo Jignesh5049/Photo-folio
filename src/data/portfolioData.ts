@@ -171,9 +171,25 @@ export const categories: Category[] = [
   },
 ];
 
+const videoPosters: Record<string, string> = {
+  "WhatsApp Video 2026-07-16 at 5.59.35 PM.mp4": "/video-posters/poster-01.jpg",
+  "WhatsApp Video 2026-07-16 at 5.59.40 PM.mp4": "/video-posters/poster-02.jpg",
+  "WhatsApp Video 2026-07-16 at 5.59.56 PM.mp4": "/video-posters/poster-03.jpg",
+  "WhatsApp Video 2026-07-16 at 6.00.05 PM.mp4": "/video-posters/poster-04.jpg",
+  "WhatsApp Video 2026-07-16 at 6.00.08 PM.mp4": "/video-posters/poster-05.jpg",
+  "WhatsApp Video 2026-07-16 at 6.00.29 PM.mp4": "/video-posters/poster-06.jpg",
+  "WhatsApp Video 2026-07-16 at 6.19.00 PM (1).mp4": "/video-posters/poster-07.jpg",
+  "WhatsApp Video 2026-07-16 at 6.19.00 PM.mp4": "/video-posters/poster-08.jpg",
+  "WhatsApp Video 2026-07-16 at 6.19.12 PM (1).mp4": "/video-posters/poster-09.jpg",
+  "WhatsApp Video 2026-07-16 at 6.19.12 PM.mp4": "/video-posters/poster-10.jpg",
+  "WhatsApp Video 2026-07-16 at 6.19.13 PM.mp4": "/video-posters/poster-11.jpg",
+  "WhatsApp Video 2026-07-16 at 6.19.14 PM.mp4": "/video-posters/poster-12.jpg",
+  "WhatsApp Video 2026-07-16 at 6.19.15 PM.mp4": "/video-posters/poster-13.jpg",
+  "WhatsApp Video 2026-07-16 at 6.19.17 PM.mp4": "/video-posters/poster-14.jpg",
+};
+
 function mapVideos(
   videos: typeof localVideos,
-  fallbackImages: string[],
   categoryLabel: string
 ): VideoItem[] {
   return videos.map((v, idx) => ({
@@ -181,7 +197,7 @@ function mapVideos(
     title: `${categoryLabel} clip ${formatFrameNumber(idx)}`,
     device: v.device,
     category: categoryLabel,
-    thumbnail: fallbackImages[(idx + 1) % Math.max(fallbackImages.length, 1)] || "",
+    thumbnail: videoPosters[v.name] ?? "",
     aspectRatio: v.aspectRatio,
   }));
 }
@@ -207,7 +223,7 @@ export const projects: Project[] = [
     videoUrl: natureVideos[0]?.src || "",
     images: natureImages,
     featured: true,
-    videos: mapVideos(natureVideos, natureImages, "Nature"),
+    videos: mapVideos(natureVideos, "Nature"),
   },
   {
     slug: "street-cityscapes",
@@ -229,7 +245,7 @@ export const projects: Project[] = [
     videoUrl: streetVideos[0]?.src || "",
     images: streetImages,
     featured: true,
-    videos: mapVideos(streetVideos, streetImages, "Cityscape"),
+    videos: mapVideos(streetVideos, "Cityscape"),
   },
   {
     slug: "everyday-life",
@@ -251,7 +267,7 @@ export const projects: Project[] = [
     videoUrl: lifeVideos[0]?.src || "",
     images: lifeImages,
     featured: true,
-    videos: mapVideos(lifeVideos, lifeImages, "Everyday Life"),
+    videos: mapVideos(lifeVideos, "Everyday Life"),
   },
   {
     slug: "low-light-shadows",
@@ -273,7 +289,7 @@ export const projects: Project[] = [
     videoUrl: lowlightVideos[0]?.src || "",
     images: lowlightImages,
     featured: true,
-    videos: mapVideos(lowlightVideos, lowlightImages, "Low Light"),
+    videos: mapVideos(lowlightVideos, "Low Light"),
   },
 ];
 

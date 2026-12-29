@@ -7,9 +7,8 @@ import MagneticButton from "../ui/MagneticButton";
 import { TextReveal, WordReveal } from "../ui/TextReveal";
 import { smoothScrollTo } from "../providers/LenisProvider";
 import { EASE_OUT_EXPO, usePrefersReducedMotion } from "@/lib/motion";
-import { localImages } from "@/data/mediaData";
 
-const heroPoster = localImages[2]?.src ?? localImages[0]?.src;
+const heroPoster = "/video-posters/poster-01.jpg";
 
 export default function Hero() {
   const reducedMotion = usePrefersReducedMotion();
