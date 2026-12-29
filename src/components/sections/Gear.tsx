@@ -1,57 +1,36 @@
 "use client";
 
-import { personalInfo, GearItem } from "@/data/portfolioData";
-import { Camera, Layers, Aperture, Sun, Settings } from "lucide-react";
+import { personalInfo } from "@/data/portfolioData";
+import { Smartphone, SlidersHorizontal } from "lucide-react";
 
 export default function Gear() {
-  // Group gear by category
-  const bodies = personalInfo.gear.filter((g) => g.category === "Body");
-  const lenses = personalInfo.gear.filter((g) => g.category === "Lens");
-  
-  // Group remaining items
-  const accessories = personalInfo.gear.filter(
-    (g) => g.category !== "Body" && g.category !== "Lens"
-  );
-
-  const renderCategoryIcon = (category: string) => {
-    switch (category) {
-      case "Body":
-        return <Camera size={16} className="text-accent-gold" />;
-      case "Lens":
-        return <Aperture size={16} className="text-accent-gold" />;
-      default:
-        return <Layers size={16} className="text-accent-gold" />;
-    }
-  };
+  const phones = personalInfo.gear.filter((g) => g.category === "Phone");
+  const workflow = personalInfo.gear.filter((g) => g.category !== "Phone");
 
   return (
-    <section id="gear" className="py-24 bg-bg-primary border-t border-border-light relative">
+    <section id="gear" className="py-20 bg-bg-primary border-t border-border-light">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        {/* Section Header */}
-        <div className="mb-16">
-          <span className="text-xs uppercase tracking-[0.2em] text-accent-gold font-mono mb-2 block">
-            The Toolchain
-          </span>
-          <h2 className="text-4xl md:text-5xl font-serif text-text-light">
-            Equipment & Gear
+        <div className="mb-12">
+          <h2 className="text-[32px] md:text-[40px] leading-[1.15] tracking-[-0.02em] font-serif text-text-light">
+            Kit and workflow
           </h2>
         </div>
 
-        {/* Gear Layout Columns */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-          {/* Column 1: Camera Bodies */}
-          <div className="bg-bg-secondary p-8 border border-white/5 rounded-sm relative">
-            <h3 className="text-lg font-serif text-text-light mb-6 border-b border-white/5 pb-3 flex items-center gap-2">
-              <Camera size={18} className="text-accent-gold" />
-              Camera Bodies
-            </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="p-6 md:p-8 rounded-xl bg-bg-secondary border border-border-light">
+            <div className="flex items-center gap-2 text-text-secondary mb-6 pb-4 border-b border-border-light">
+              <Smartphone size={16} strokeWidth={1.5} />
+              <h3 className="font-sans text-sm font-medium text-text-light">
+                Phones
+              </h3>
+            </div>
             <ul className="space-y-6">
-              {bodies.map((item, idx) => (
-                <li key={idx} className="group">
-                  <h4 className="text-sm font-semibold text-text-light group-hover:text-accent-gold transition-colors duration-300">
+              {phones.map((item) => (
+                <li key={item.name}>
+                  <h4 className="text-[15px] font-medium text-text-light">
                     {item.name}
                   </h4>
-                  <p className="text-xs text-text-muted mt-1 leading-normal">
+                  <p className="text-sm text-text-secondary mt-1 leading-relaxed">
                     {item.spec}
                   </p>
                 </li>
@@ -59,55 +38,31 @@ export default function Gear() {
             </ul>
           </div>
 
-          {/* Column 2: Premium Lenses */}
-          <div className="bg-bg-secondary p-8 border border-white/5 rounded-sm relative">
-            <h3 className="text-lg font-serif text-text-light mb-6 border-b border-white/5 pb-3 flex items-center gap-2">
-              <Aperture size={18} className="text-accent-gold" />
-              Optical Glass
-            </h3>
+          <div className="p-6 md:p-8 rounded-xl bg-bg-secondary border border-border-light">
+            <div className="flex items-center gap-2 text-text-secondary mb-6 pb-4 border-b border-border-light">
+              <SlidersHorizontal size={16} strokeWidth={1.5} />
+              <h3 className="font-sans text-sm font-medium text-text-light">
+                Editing and support
+              </h3>
+            </div>
             <ul className="space-y-6">
-              {lenses.map((item, idx) => (
-                <li key={idx} className="group">
-                  <h4 className="text-sm font-semibold text-text-light group-hover:text-accent-gold transition-colors duration-300">
-                    {item.name}
-                  </h4>
-                  <p className="text-xs text-text-muted mt-1 leading-normal">
-                    {item.spec}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Lighting & Drone */}
-          <div className="bg-bg-secondary p-8 border border-white/5 rounded-sm relative">
-            <h3 className="text-lg font-serif text-text-light mb-6 border-b border-white/5 pb-3 flex items-center gap-2">
-              <Settings size={18} className="text-accent-gold" />
-              Lighting & Aerial
-            </h3>
-            <ul className="space-y-6">
-              {accessories.map((item, idx) => (
-                <li key={idx} className="group">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[9px] uppercase tracking-widest text-accent-gold font-mono px-1.5 py-0.5 bg-black/45 border border-white/5 rounded-sm">
-                      {item.category}
-                    </span>
-                    <h4 className="text-sm font-semibold text-text-light group-hover:text-accent-gold transition-colors duration-300">
+              {workflow.map((item) => (
+                <li key={item.name}>
+                  <div className="flex items-center justify-between gap-4">
+                    <h4 className="text-[15px] font-medium text-text-light">
                       {item.name}
                     </h4>
+                    <span className="font-mono text-xs text-text-muted">
+                      {item.category}
+                    </span>
                   </div>
-                  <p className="text-xs text-text-muted mt-1 leading-normal pl-0">
+                  <p className="text-sm text-text-secondary mt-1 leading-relaxed">
                     {item.spec}
                   </p>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
-
-        {/* Dynamic Philosophy footnote */}
-        <div className="mt-12 text-center text-xs text-text-muted/50 font-mono">
-          * Utilizing only professional high-resolution mediums. Backups synchronized locally and to the cloud on set.
         </div>
       </div>
     </section>

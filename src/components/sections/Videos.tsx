@@ -1,28 +1,36 @@
 "use client";
 
 import { useState, useRef, useMemo } from "react";
-import { allVideos, VideoItem } from "@/data/portfolioData";
-import { Play, Clock, Monitor } from "lucide-react";
-import VideoModal from "../ui/VideoModal";
 import Link from "next/link";
+import { Play, ArrowRight, Film } from "lucide-react";
+import {
+  allVideos,
+  VideoItem,
+  formatFrameNumber,
+  shortDeviceName,
+} from "@/data/portfolioData";
+import VideoModal from "../ui/VideoModal";
+import StoryChapter from "../ui/StoryChapter";
+import { WordReveal, TextReveal } from "../ui/TextReveal";
 
 export default function Videos() {
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
-  
-  // Store refs of video elements to control playback on hover
   const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
 
   const homepageVideos = useMemo(() => {
-    return allVideos.slice(0, 8);
+    const landscape = allVideos
+      .filter((v) => v.aspectRatio === "landscape")
+      .slice(0, 2);
+    const portrait = allVideos
+      .filter((v) => v.aspectRatio === "portrait")
+      .slice(0, 2);
+    return [...landscape, ...portrait];
   }, []);
 
   const handleMouseEnter = (id: string) => {
     const video = videoRefs.current[id];
     if (video) {
-      video.play().catch((err) => {
-        // Autoplay policy blocker catches
-        console.log("Autoplay blocker: ", err);
-      });
+      video.play().catch(() => {});
     }
   };
 
@@ -35,109 +43,107 @@ export default function Videos() {
   };
 
   return (
-    <section id="videos" className="py-24 bg-bg-secondary relative">
+    <section id="videos" className="py-24 md:py-32 bg-bg-primary">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        {/* Section Header */}
-        <div className="mb-16">
-          <span className="text-xs uppercase tracking-[0.2em] text-accent-gold font-mono mb-2 block">
-            Cinematic Reels
-          </span>
-          <h2 className="text-4xl md:text-5xl font-serif text-text-light">
-            Video Showcase
-          </h2>
+        <div className="mb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-3">
+            <h2 className="text-[32px] md:text-[42px] leading-[1.1] tracking-[-0.02em] font-serif text-text-light">
+              <WordReveal text="Video clips" stagger={0.06} />
+            </h2>
+            <TextReveal delay={0.12} className="text-sm text-text-secondary">
+              Hover to preview or select to play with sound
+            </TextReveal>
+          </div>
+          <StoryChapter
+            delay={0.16}
+            className="inline-flex items-center gap-2 font-mono text-xs text-text-muted tabular-nums"
+          >
+            <Film size={14} strokeWidth={1.5} />
+            <span>
+              {homepageVideos.length} of {allVideos.length} clips
+            </span>
+          </StoryChapter>
         </div>
 
-        {/* Video Grid */}
-        <div className="columns-1 md:columns-2 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {homepageVideos.map((video, idx) => {
             const videoId = `video-${idx}`;
-            const isPortrait = video.aspectRatio === 'portrait';
+            const isPortrait = video.aspectRatio === "portrait";
+            const aspectLabel = isPortrait ? "9:16" : "16:9";
+
             return (
-              <div
-                key={videoId}
-                onMouseEnter={() => handleMouseEnter(videoId)}
-                onMouseLeave={() => handleMouseLeave(videoId)}
-                onClick={() => setActiveVideo(video)}
-                className={`group relative bg-[#0A0A0A] border border-white/5 rounded-sm overflow-hidden cursor-none break-inside-avoid mb-10 ${
-                  isPortrait ? 'aspect-[9/16]' : 'aspect-video'
-                }`}
-                data-cursor="play"
-              >
-                {/* Autoplay Preview Video */}
-                <video
-                  ref={(el) => {
-                    videoRefs.current[videoId] = el;
-                  }}
-                  src={video.url}
-                  className="absolute inset-0 w-full h-full object-cover opacity-60 transition-opacity duration-500 group-hover:opacity-90"
-                  muted
-                  loop
-                  playsInline
-                />
+              <StoryChapter key={video.url} delay={(idx % 2) * 0.08}>
+                <figure>
+                  <button
+                    type="button"
+                    onMouseEnter={() => handleMouseEnter(videoId)}
+                    onMouseLeave={() => handleMouseLeave(videoId)}
+                    onClick={() => setActiveVideo(video)}
+                    className={`group ui-media relative block w-full bg-bg-deep text-left transition-[border-color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-border-strong active:scale-[0.99] ${
+                      isPortrait ? "aspect-[9/16]" : "aspect-video"
+                    }`}
+                    aria-label={`Play ${video.title}`}
+                  >
+                    <video
+                      ref={(el) => {
+                        videoRefs.current[videoId] = el;
+                      }}
+                      src={video.url}
+                      poster={video.thumbnail || undefined}
+                      className="absolute inset-0 w-full h-full object-cover"
+                      muted
+                      loop
+                      playsInline
+                      preload="none"
+                    />
 
-                {/* Ambient vignette */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-
-                {/* Details overlays */}
-                <div className="absolute top-4 right-4 flex items-center gap-2">
-                  <span className="px-2.5 py-1 bg-black/70 backdrop-blur-md rounded-full border border-white/10 text-[10px] tracking-widest text-white/80 font-mono uppercase">
-                    {video.category}
-                  </span>
-                </div>
-
-                {/* Static Cover Thumbnail when not playing */}
-                <div className="absolute bottom-0 left-0 w-full p-6 flex items-end justify-between z-10">
-                  <div className="space-y-1.5 max-w-[80%]">
-                    <span className="text-[10px] uppercase tracking-widest text-accent-gold font-mono block">
-                      {video.category}
+                    <span className="absolute bottom-4 right-4 w-10 h-10 ui-control bg-bg-primary border-border-strong text-text-light flex items-center justify-center transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-accent-gold group-hover:text-accent-contrast group-hover:border-transparent group-hover:scale-105">
+                      <Play
+                        size={16}
+                        strokeWidth={1.6}
+                        className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-[1px]"
+                      />
                     </span>
-                    <h3 className="text-lg md:text-xl font-serif text-white group-hover:text-accent-gold transition-colors duration-300 truncate">
-                      {video.title}
-                    </h3>
-                    
-                    <div className="flex items-center gap-4 text-[10px] text-text-muted font-mono">
-                      <span className="flex items-center gap-1">
-                        <Clock size={10} className="text-accent-gold" />
-                        {video.duration}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Monitor size={10} className="text-accent-gold" />
-                        {video.resolution}
-                      </span>
-                      <span className="hidden sm:inline-block text-white/40">
-                        {video.url.includes("S24") || (idx % 2 === 0) ? "S24 Ultra" : "S21 FE"}
-                      </span>
-                    </div>
-                  </div>
+                  </button>
 
-                  {/* Play Button Indicator */}
-                  <div className="p-3 bg-accent-gold text-bg-primary rounded-full scale-90 group-hover:scale-100 group-hover:bg-white transition-all duration-300 shadow-lg shrink-0">
-                    <Play size={14} fill="currentColor" />
-                  </div>
-                </div>
-              </div>
+                  <figcaption className="mt-3 flex items-baseline justify-between gap-4">
+                    <span className="text-sm text-text-light truncate">
+                      {video.title}
+                    </span>
+                    <span className="font-mono text-xs text-text-muted shrink-0 tabular-nums">
+                      {formatFrameNumber(idx)} · {shortDeviceName(video.device)}{" "}
+                      · {aspectLabel}
+                    </span>
+                  </figcaption>
+                </figure>
+              </StoryChapter>
             );
           })}
         </div>
 
-        {/* View All Videos Button */}
-        <div className="flex justify-center mt-16">
+        <div className="mt-12 flex justify-end">
           <Link
             href="/videos"
-            className="px-8 py-3 border border-white/15 hover:border-accent-gold rounded-full text-xs uppercase tracking-widest text-white hover:text-accent-gold transition-all duration-300 flex items-center gap-2 group hover:shadow-[0_0_15px_rgba(212,175,55,0.1)] cursor-none"
-            data-cursor="grow"
+            className="group h-11 px-5 ui-control bg-bg-secondary border-border-strong text-text-light text-sm font-medium inline-flex items-center gap-2 hover:bg-bg-raised transition-colors duration-200"
           >
-            View All Videos ({allVideos.length} Videos)
+            <span>Watch all clips</span>
+            <ArrowRight
+              size={16}
+              strokeWidth={1.5}
+              className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
+            />
           </Link>
         </div>
       </div>
 
-      {/* Video Fullscreen Player Modal */}
       {activeVideo && (
         <VideoModal
-          isOpen={!!activeVideo}
+          isOpen={Boolean(activeVideo)}
           videoUrl={activeVideo.url}
           title={activeVideo.title}
+          meta={`${activeVideo.category} · ${activeVideo.device} · ${
+            activeVideo.aspectRatio === "portrait" ? "9:16" : "16:9"
+          }`}
           onClose={() => setActiveVideo(null)}
         />
       )}
