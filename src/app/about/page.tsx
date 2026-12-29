@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Smartphone, SlidersHorizontal, MapPin } from "lucide-react";
+import { ArrowLeft, Smartphone, Camera, MapPin } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Contact from "@/components/sections/Contact";
@@ -10,8 +10,7 @@ import { WordReveal, TextReveal } from "@/components/ui/TextReveal";
 import { personalInfo } from "@/data/portfolioData";
 
 export default function AboutPage() {
-  const phones = personalInfo.gear.filter((g) => g.category === "Phone");
-  const workflow = personalInfo.gear.filter((g) => g.category !== "Phone");
+  const phones = personalInfo.gear;
 
   return (
     <div className="flex flex-col min-h-screen bg-bg-primary text-text-light">
@@ -131,28 +130,21 @@ export default function AboutPage() {
 
               <div className="ui-card p-6 md:p-8">
                 <div className="flex items-center gap-2 text-text-secondary mb-6 pb-4 border-b border-border-light">
-                  <SlidersHorizontal size={16} strokeWidth={1.5} />
+                  <Camera size={16} strokeWidth={1.5} />
                   <h3 className="font-sans text-sm font-medium text-text-light">
                     Editing and support
                   </h3>
                 </div>
-                <ul className="space-y-6">
-                  {workflow.map((item) => (
-                    <li key={item.name}>
-                      <div className="flex items-center justify-between gap-4">
-                        <span className="text-[15px] font-medium text-text-light">
-                          {item.name}
-                        </span>
-                        <span className="font-mono text-xs text-text-muted">
-                          {item.category}
-                        </span>
-                      </div>
-                      <p className="text-sm text-text-secondary mt-1 leading-relaxed">
-                        {item.spec}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-4">
+                  <div className="text-[15px] font-medium text-text-light">
+                    Straight out of the phone
+                  </div>
+                  <p className="text-sm text-text-secondary leading-relaxed">
+                    No editing software, no presets, and no external accessories.
+                    Every photo and video here is captured raw and directly from
+                    the phone.
+                  </p>
+                </div>
               </div>
             </div>
           </div>

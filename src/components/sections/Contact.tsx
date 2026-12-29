@@ -11,8 +11,8 @@ export default function Contact() {
             Connect
           </h2>
           <p className="text-sm md:text-[15px] leading-relaxed text-text-secondary max-w-md">
-            Always glad to talk mobile photography, Lightroom curves, or local
-            shooting spots around Gujarat.
+            Always glad to talk mobile photography, framing, or local shooting
+            spots around Gujarat.
           </p>
           <p className="inline-flex items-center gap-2 text-sm text-text-muted pt-2">
             <MapPin size={16} strokeWidth={1.5} className="shrink-0" />
