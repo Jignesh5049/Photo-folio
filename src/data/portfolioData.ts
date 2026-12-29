@@ -59,7 +59,7 @@ export interface Testimonial {
 export interface GearItem {
   name: string;
   spec: string;
-  category: "Phone" | "Software" | "Support";
+  category: "Phone";
 }
 
 export interface ProcessStep {
@@ -309,23 +309,13 @@ export const personalInfo: PersonalInfo = {
   gear: [
     {
       name: "Samsung Galaxy S24 Ultra",
-      spec: "200 MP main sensor, 3x and 5x optical telephoto, Expert RAW",
+      spec: "200 MP main sensor, 3x and 5x optical telephoto",
       category: "Phone",
     },
     {
       name: "Samsung Galaxy S21 FE",
       spec: "12 MP main camera with 3x optical telephoto, lightweight daily body",
       category: "Phone",
-    },
-    {
-      name: "Lightroom Mobile",
-      spec: "RAW color grading, tonal curves, and contact-sheet curation",
-      category: "Software",
-    },
-    {
-      name: "Mobile gimbal and tripod",
-      spec: "Stabilized handheld video clips and steady night exposures",
-      category: "Support",
     },
   ],
   timeline: [],
