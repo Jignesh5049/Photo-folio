@@ -62,7 +62,7 @@ export default function LazyImage({
         initial={false}
         animate={{ opacity: loaded ? 0 : 1 }}
         transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
-        className="absolute inset-0 bg-bg-raised pointer-events-none z-10"
+        className="image-reveal-veil absolute inset-0 bg-bg-raised pointer-events-none z-10"
       />
 
       <motion.img
@@ -83,7 +83,7 @@ export default function LazyImage({
           opacity: { duration: 0.65, ease: EASE_OUT_EXPO },
           scale: { duration: 0.95, ease: EASE_OUT_EXPO },
         }}
-        className={`w-full h-full object-cover block will-change-transform ${className}`}
+        className={`motion-reveal w-full h-full object-cover block will-change-transform ${className}`}
       />
     </span>
   );

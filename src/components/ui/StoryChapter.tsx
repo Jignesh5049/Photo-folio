@@ -39,7 +39,7 @@ export default function StoryChapter({
         delay,
         ease: EASE_OUT_EXPO,
       }}
-      className={`will-change-transform ${className}`}
+      className={`motion-reveal will-change-transform ${className}`}
     >
       {children}
     </motion.div>

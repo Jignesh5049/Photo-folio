@@ -11,6 +11,7 @@ import {
 import { getImageDimensions } from "@/data/mediaDimensions";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import AmbientVideo from "@/components/ui/AmbientVideo";
 import Lightbox from "@/components/ui/Lightbox";
 import VideoModal from "@/components/ui/VideoModal";
 import FullBleedRule from "@/components/ui/FullBleedRule";
@@ -135,11 +136,8 @@ export default function ProjectPage({ params }: ProjectPageProps) {
               <div className="lg:col-span-7">
                 <div className="ui-media aspect-video">
                   {project.videoUrl ? (
-                    <video
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
+                    <AmbientVideo
+                      poster={project.coverImage}
                       className="w-full h-full object-cover block"
                       src={project.videoUrl}
                     />

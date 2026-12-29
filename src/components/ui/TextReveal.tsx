@@ -34,7 +34,7 @@ export function TextReveal({
   return (
     <span className={`block overflow-hidden ${className}`}>
       <motion.span
-        className="block will-change-transform"
+        className="motion-reveal block will-change-transform"
         initial={{ y: "105%", opacity: 0 }}
         animate={immediate ? { y: "0%", opacity: 1 } : undefined}
         whileInView={immediate ? undefined : { y: "0%", opacity: 1 }}
@@ -86,7 +86,7 @@ export function WordReveal({
           className="inline-block overflow-hidden align-top mr-[0.26em] last:mr-0"
         >
           <motion.span
-            className="inline-block will-change-transform"
+            className="motion-reveal inline-block will-change-transform"
             initial={{ y: "110%", opacity: 0 }}
             animate={immediate ? { y: "0%", opacity: 1 } : undefined}
             whileInView={immediate ? undefined : { y: "0%", opacity: 1 }}

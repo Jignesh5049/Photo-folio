@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowDownRight, Play } from "lucide-react";
+import AmbientVideo from "../ui/AmbientVideo";
 import MagneticButton from "../ui/MagneticButton";
 import { TextReveal, WordReveal } from "../ui/TextReveal";
 import { smoothScrollTo } from "../providers/LenisProvider";
@@ -12,38 +12,22 @@ import { localImages } from "@/data/mediaData";
 const heroPoster = localImages[2]?.src ?? localImages[0]?.src;
 
 export default function Hero() {
-  const videoRef = useRef<HTMLVideoElement>(null);
   const reducedMotion = usePrefersReducedMotion();
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (reducedMotion) {
-      video.pause();
-    } else {
-      video.play().catch(() => {});
-    }
-  }, [reducedMotion]);
 
   return (
     <section className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-black select-none">
       {/* Background Video (paused to static poster when reduced motion is enabled) */}
       <motion.div
         initial={reducedMotion ? false : { scale: 1.08, opacity: 0.35 }}
-        animate={{ scale: 1.02, opacity: 1 }}
+        animate={{ scale: reducedMotion ? 1 : 1.02, opacity: 1 }}
         transition={
           reducedMotion ? { duration: 0 } : { duration: 1.6, ease: EASE_OUT_EXPO }
         }
-        className="absolute inset-0 w-full h-full will-change-transform"
+        className="motion-reveal absolute inset-0 w-full h-full will-change-transform"
       >
-        <video
-          ref={videoRef}
-          autoPlay={!reducedMotion}
-          muted
-          loop
-          playsInline
+        <AmbientVideo
           poster={heroPoster}
-          preload={reducedMotion ? "none" : "metadata"}
           className="w-full h-full object-cover opacity-55"
           src="/photos/WhatsApp%20Video%202026-07-16%20at%205.59.35%20PM.mp4"
         />
@@ -92,7 +76,7 @@ export default function Hero() {
                 ? { duration: 0 }
                 : { duration: 0.75, delay: 0.56, ease: EASE_OUT_EXPO }
             }
-            className="flex flex-wrap justify-center gap-4 mt-4"
+            className="motion-reveal flex flex-wrap justify-center gap-4 mt-4"
           >
             <MagneticButton
               onClick={() => smoothScrollTo("#gallery")}

@@ -43,7 +43,7 @@ export default function Lightbox({
   settings,
 }: LightboxProps) {
   const [scale, setScale] = useState(1);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -67,15 +67,18 @@ export default function Lightbox({
   useEffect(() => {
     if (!isOpen) return;
 
+    const dialog = dialogRef.current;
+    if (!dialog) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === "ArrowRight") handleNext();
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && images.length > 1) {
+        e.preventDefault();
+        if (e.key === "ArrowLeft") handlePrev();
+        else handleNext();
+      }
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose, handlePrev, handleNext]);
+    dialog.addEventListener("keydown", handleKeyDown);
+    return () => dialog.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, handlePrev, handleNext, images.length]);
 
   const zoomIn = () => setScale((prev) => Math.min(prev + 0.5, 4));
   const zoomOut = () => setScale((prev) => Math.max(prev - 0.5, 1));
@@ -97,23 +100,13 @@ export default function Lightbox({
   ].filter(Boolean);
 
   return (
-    <AnimatePresence>
-      <motion.div
-        ref={dialogRef}
-        tabIndex={-1}
-        data-lenis-prevent
-        initial={reducedMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
-        transition={{
-          duration: reducedMotion ? 0 : 0.18,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="fixed inset-0 z-[1100] modal-surface flex flex-col justify-between p-4 md:p-8 select-none overscroll-contain outline-none"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title || "Image viewer"}
-      >
+    <dialog
+      ref={dialogRef}
+      data-lenis-prevent
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      className="fixed inset-0 z-[1100] w-full h-[100dvh] max-w-none max-h-none m-0 overflow-hidden modal-surface open:flex flex-col justify-between p-4 md:p-8 select-none overscroll-contain text-text-light"
+      aria-label={title || "Image viewer"}
+    >
         {/* Top bar */}
         <div className="flex items-center justify-between gap-4 border-b border-border-light pb-4">
           <div className="min-w-0">
@@ -180,7 +173,7 @@ export default function Lightbox({
         <div
           ref={containerRef}
           onWheel={handleWheel}
-          className="relative flex-1 flex items-center justify-center py-6 overflow-hidden w-full"
+          className="relative flex-1 min-h-0 flex items-center justify-center py-6 overflow-hidden w-full"
         >
           {scale === 1 && images.length > 1 && (
             <button
@@ -193,7 +186,7 @@ export default function Lightbox({
             </button>
           )}
 
-          <div className="relative max-w-full max-h-[72vh] flex items-center justify-center overflow-hidden rounded-xl">
+          <div className="relative max-w-full max-h-[min(72vh,calc(100dvh_-_160px))] flex items-center justify-center overflow-hidden rounded-xl">
             <AnimatePresence mode="wait">
               <motion.img
                 key={currentIndex}
@@ -248,7 +241,6 @@ export default function Lightbox({
             </span>
           </div>
         </div>
-      </motion.div>
-    </AnimatePresence>
+    </dialog>
   );
 }

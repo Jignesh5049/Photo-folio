@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { Play, ArrowRight, Film } from "lucide-react";
 import {
@@ -12,7 +12,7 @@ import {
 import VideoModal from "../ui/VideoModal";
 import StoryChapter from "../ui/StoryChapter";
 import { WordReveal, TextReveal } from "../ui/TextReveal";
-import { usePrefersReducedMotion } from "@/lib/motion";
+import { usePrefersReducedMotion, prefersReducedMotion } from "@/lib/motion";
 
 export default function Videos() {
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
@@ -29,8 +29,14 @@ export default function Videos() {
     return [...landscape, ...portrait];
   }, []);
 
+  useEffect(() => {
+    if (reducedMotion) {
+      Object.values(videoRefs.current).forEach((video) => video?.pause());
+    }
+  }, [reducedMotion]);
+
   const handleMouseEnter = (id: string) => {
-    if (reducedMotion) return;
+    if (prefersReducedMotion()) return;
     const video = videoRefs.current[id];
     if (video) {
       video.play().catch(() => {});

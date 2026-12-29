@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef } from "react";
 import { X } from "lucide-react";
-import { usePrefersReducedMotion } from "@/lib/motion";
 import { useModalFocusTrap } from "@/lib/useModalFocusTrap";
 
 interface VideoModalProps {
@@ -21,43 +19,23 @@ export default function VideoModal({
   meta,
   onClose,
 }: VideoModalProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
 
   useModalFocusTrap(isOpen, dialogRef, closeButtonRef);
 
-  useEffect(() => {
-    if (!isOpen) return;
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        ref={dialogRef}
-        tabIndex={-1}
-        data-lenis-prevent
-        initial={reducedMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
-        transition={{
-          duration: reducedMotion ? 0 : 0.18,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="fixed inset-0 z-[1100] modal-surface flex flex-col justify-between p-4 md:p-8 overscroll-contain outline-none"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-      >
+    <dialog
+      ref={dialogRef}
+      data-lenis-prevent
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      className="fixed inset-0 z-[1100] w-full h-[100dvh] max-w-none max-h-none m-0 overflow-hidden modal-surface open:flex flex-col justify-between p-4 md:p-8 overscroll-contain text-text-light"
+      aria-label={title}
+    >
         <div className="flex items-center justify-between gap-4 border-b border-border-light pb-4">
           <div className="min-w-0">
             <h3 className="text-text-light text-lg font-serif truncate">
@@ -78,10 +56,10 @@ export default function VideoModal({
           </button>
         </div>
 
-        <div className="flex-1 flex items-center justify-center py-6 overflow-hidden">
+        <div className="flex-1 min-h-0 flex items-center justify-center py-6 overflow-hidden">
           <video
             src={videoUrl}
-            className="max-w-full max-h-[76vh] w-auto h-auto rounded-xl border border-border-light bg-bg-deep"
+            className="max-w-full max-h-[min(76vh,calc(100dvh_-_160px))] w-auto h-auto rounded-xl border border-border-light bg-bg-deep"
             controls
             autoPlay
             playsInline
@@ -93,7 +71,6 @@ export default function VideoModal({
           <span>Video playback</span>
           <span>Esc to close</span>
         </div>
-      </motion.div>
-    </AnimatePresence>
+    </dialog>
   );
 }

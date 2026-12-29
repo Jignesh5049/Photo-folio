@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Play, ArrowLeft, Film } from "lucide-react";
 import {
@@ -16,15 +16,21 @@ import FullBleedRule from "@/components/ui/FullBleedRule";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import StoryChapter from "@/components/ui/StoryChapter";
 import { WordReveal, TextReveal } from "@/components/ui/TextReveal";
-import { usePrefersReducedMotion } from "@/lib/motion";
+import { usePrefersReducedMotion, prefersReducedMotion } from "@/lib/motion";
 
 export default function VideosPage() {
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
   const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
   const reducedMotion = usePrefersReducedMotion();
 
+  useEffect(() => {
+    if (reducedMotion) {
+      Object.values(videoRefs.current).forEach((video) => video?.pause());
+    }
+  }, [reducedMotion]);
+
   const handleMouseEnter = (id: string) => {
-    if (reducedMotion) return;
+    if (prefersReducedMotion()) return;
     const video = videoRefs.current[id];
     if (video) {
       video.play().catch(() => {});

@@ -184,3 +184,12 @@ html.lenis body {
     scroll-behavior: auto !important;
   }
 }
+
+
+dialog.modal-surface::backdrop { background: transparent; }
+
+/* Keep server-rendered reveal content visible before the motion preference hydrates. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-reveal { opacity: 1 !important; transform: none !important; }
+  .image-reveal-veil { display: none !important; }
+}
