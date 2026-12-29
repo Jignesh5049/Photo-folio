@@ -22,13 +22,12 @@ export default function MagneticButton({
   const handleMouseMove = (e: MouseEvent) => {
     if (!buttonRef.current) return;
     const { clientX, clientY } = e;
-    const { left, top, width, height } = buttonRef.current.getBoundingClientRect();
-    
-    // Calculate the distance of mouse pointer from the button center
+    const { left, top, width, height } =
+      buttonRef.current.getBoundingClientRect();
+
     const x = clientX - (left + width / 2);
     const y = clientY - (top + height / 2);
-    
-    // Apply a coefficient (0.3) so it moves slightly towards the cursor
+
     setPosition({ x: x * 0.3, y: y * 0.3 });
   };
 
