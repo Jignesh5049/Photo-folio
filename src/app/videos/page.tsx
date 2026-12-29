@@ -13,7 +13,6 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import VideoModal from "@/components/ui/VideoModal";
 import FullBleedRule from "@/components/ui/FullBleedRule";
-import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import StoryChapter from "@/components/ui/StoryChapter";
 import { WordReveal, TextReveal } from "@/components/ui/TextReveal";
 import { usePrefersReducedMotion, prefersReducedMotion } from "@/lib/motion";
@@ -47,7 +46,6 @@ export default function VideosPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-bg-primary text-text-light">
-      <ScrollProgressBar />
       <Header />
 
       <main className="flex-1 pt-28 pb-20 md:pt-32 md:pb-24">

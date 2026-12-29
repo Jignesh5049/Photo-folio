@@ -15,7 +15,6 @@ import AmbientVideo from "@/components/ui/AmbientVideo";
 import Lightbox from "@/components/ui/Lightbox";
 import VideoModal from "@/components/ui/VideoModal";
 import FullBleedRule from "@/components/ui/FullBleedRule";
-import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import LazyImage from "@/components/ui/LazyImage";
 import StoryChapter from "@/components/ui/StoryChapter";
 import { WordReveal } from "@/components/ui/TextReveal";
@@ -78,7 +77,6 @@ export default function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <div className="min-h-screen bg-bg-primary text-text-light flex flex-col">
-      <ScrollProgressBar />
       <Header />
 
       <main className="flex-1 pt-28 md:pt-32">
