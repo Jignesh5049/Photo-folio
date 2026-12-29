@@ -6,11 +6,17 @@ import { getImageDimensions } from "@/data/mediaDimensions";
 import { shortDeviceName } from "@/data/portfolioData";
 import StoryChapter from "../ui/StoryChapter";
 import LazyImage from "../ui/LazyImage";
-import ImageSlot from "../ui/ImageSlot";
 import { WordReveal, TextReveal } from "../ui/TextReveal";
 
-const featuredPhoto = localImages[2] ?? localImages[0];
-const featuredDim = getImageDimensions(featuredPhoto.name);
+const featuredLead = localImages[2] ?? localImages[0];
+const featuredLeadDim = getImageDimensions(featuredLead.name);
+
+// Second real landscape frame (1600x900 Cityscape) distinct from the first 12 gallery frames
+const featuredSecondary =
+  localImages.find(
+    (img) => img.name === "WhatsApp Image 2026-07-16 at 6.19.13 PM (1).jpeg"
+  ) ?? localImages[12] ?? localImages[1];
+const featuredSecondaryDim = getImageDimensions(featuredSecondary.name);
 
 export default function FeaturedStory() {
   return (
@@ -53,30 +59,44 @@ export default function FeaturedStory() {
                 <div
                   className="ui-media w-full"
                   style={{
-                    aspectRatio: `${featuredDim.width} / ${featuredDim.height}`,
+                    aspectRatio: `${featuredLeadDim.width} / ${featuredLeadDim.height}`,
                   }}
                 >
                   <LazyImage
-                    src={featuredPhoto.src}
-                    width={featuredDim.width}
-                    height={featuredDim.height}
-                    alt={`${featuredPhoto.category} photograph captured on ${featuredPhoto.device}`}
+                    src={featuredLead.src}
+                    width={featuredLeadDim.width}
+                    height={featuredLeadDim.height}
+                    alt={`${featuredLead.category} photograph captured on ${featuredLead.device}`}
                     loading="eager"
                   />
                 </div>
                 <figcaption className="mt-3 flex items-center justify-between gap-4 font-mono text-xs text-text-muted tabular-nums">
-                  <span>{featuredPhoto.category}</span>
-                  <span>{shortDeviceName(featuredPhoto.device)}</span>
+                  <span>{featuredLead.category}</span>
+                  <span>{shortDeviceName(featuredLead.device)}</span>
                 </figcaption>
               </figure>
             </StoryChapter>
 
             <StoryChapter delay={0.1}>
-              <ImageSlot
-                aspect="16/10"
-                label="Reserve for a signature photograph"
-                hint="Recommended 16:10 · Drop image in public/photos"
-              />
+              <figure>
+                <div
+                  className="ui-media w-full"
+                  style={{
+                    aspectRatio: `${featuredSecondaryDim.width} / ${featuredSecondaryDim.height}`,
+                  }}
+                >
+                  <LazyImage
+                    src={featuredSecondary.src}
+                    width={featuredSecondaryDim.width}
+                    height={featuredSecondaryDim.height}
+                    alt={`${featuredSecondary.category} photograph captured on ${featuredSecondary.device}`}
+                  />
+                </div>
+                <figcaption className="mt-3 flex items-center justify-between gap-4 font-mono text-xs text-text-muted tabular-nums">
+                  <span>{featuredSecondary.category}</span>
+                  <span>{shortDeviceName(featuredSecondary.device)}</span>
+                </figcaption>
+              </figure>
             </StoryChapter>
           </div>
         </div>

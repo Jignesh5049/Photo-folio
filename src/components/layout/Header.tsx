@@ -246,13 +246,6 @@ export default function Header() {
                     <Icon size={14} strokeWidth={1.6} />
                   </motion.span>
                   <span className="relative z-10 font-medium">{link.label}</span>
-                  {active && (
-                    <motion.span
-                      layoutId={reducedMotion ? undefined : "activeNavUnderline"}
-                      transition={tabTransition}
-                      className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-accent-gold"
-                    />
-                  )}
                 </a>
               );
             })}
