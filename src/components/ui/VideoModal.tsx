@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef } from "react";
 import { X } from "lucide-react";
+import { useModalFocusTrap } from "@/lib/useModalFocusTrap";
 
 interface VideoModalProps {
   isOpen: boolean;
   videoUrl: string;
   title: string;
+  meta?: string;
   onClose: () => void;
 }
 
@@ -15,67 +16,61 @@ export default function VideoModal({
   isOpen,
   videoUrl,
   title,
+  meta,
   onClose,
 }: VideoModalProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Close on escape key
-  useEffect(() => {
-    if (!isOpen) return;
+  useModalFocusTrap(isOpen, dialogRef, closeButtonRef);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        className="fixed inset-0 z-[99999] bg-[#0A0A0A]/95 backdrop-blur-md flex flex-col justify-center items-center p-4 md:p-12 select-none"
-        data-cursor="hide" // Hides custom cursor for native experience in player
-      >
-        {/* Header container */}
-        <div className="absolute top-4 left-4 right-4 md:top-8 md:left-8 md:right-8 flex items-center justify-between border-b border-white/5 pb-4 z-10">
-          <h3 className="text-white text-lg md:text-xl font-serif tracking-wide">
-            {title}
-          </h3>
+    <dialog
+      ref={dialogRef}
+      data-lenis-prevent
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      className="fixed inset-0 z-[1100] w-full h-[100dvh] max-w-none max-h-none m-0 overflow-hidden modal-surface open:flex flex-col justify-between p-4 md:p-8 overscroll-contain text-text-light"
+      aria-label={title}
+    >
+        <div className="flex items-center justify-between gap-4 border-b border-border-light pb-4">
+          <div className="min-w-0">
+            <h3 className="text-text-light text-lg font-serif truncate">
+              {title}
+            </h3>
+            {meta && (
+              <p className="text-text-muted text-xs font-mono mt-1">{meta}</p>
+            )}
+          </div>
           <button
+            ref={closeButtonRef}
+            type="button"
             onClick={onClose}
-            className="p-2 text-white hover:text-accent-gold transition-colors duration-300 rounded-full bg-white/5 hover:bg-white/10"
-            aria-label="Close Player"
+            className="w-10 h-10 flex items-center justify-center rounded-lg bg-bg-secondary border border-border-light text-text-secondary hover:text-text-light hover:bg-bg-raised transition-colors duration-150 shrink-0"
+            aria-label="Close video player"
           >
-            <X size={20} />
+            <X size={18} strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* Video Wrapper */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-          className="relative bg-black/60 shadow-2xl border border-white/10 rounded-sm overflow-hidden flex items-center justify-center max-w-[90vw] md:max-w-5xl max-h-[75vh]"
-        >
+        <div className="flex-1 min-h-0 flex items-center justify-center py-6 overflow-hidden">
           <video
-            ref={videoRef}
             src={videoUrl}
-            className="max-w-full max-h-[75vh] w-auto h-auto object-contain block"
+            className="max-w-full max-h-[min(76vh,calc(100dvh_-_160px))] w-auto h-auto rounded-xl border border-border-light bg-bg-deep"
             controls
             autoPlay
             playsInline
             loop
           />
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+        </div>
+
+        <div className="border-t border-border-light pt-4 text-xs font-mono text-text-muted flex justify-between">
+          <span>Video playback</span>
+          <span>Esc to close</span>
+        </div>
+    </dialog>
   );
 }

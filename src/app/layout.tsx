@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Playfair_Display, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/providers/LenisProvider";
-import CustomCursor from "@/components/ui/CustomCursor";
+import MotionProvider from "@/components/providers/MotionProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -13,12 +13,21 @@ const inter = Inter({
 const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  variable: "--font-plex-mono",
+  weight: ["400", "500"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Jignesh Prajapati | Mobile Photography Portfolio",
-  description: "Personal photography showcase capturing landscapes, streetscapes, and daily moments with Samsung Galaxy S21 FE & S24 Ultra.",
+  description:
+    "Personal photography showcase capturing landscapes, streetscapes, and daily moments with Samsung Galaxy S21 FE & S24 Ultra.",
   icons: {
     icon: [
       { url: "/icon.png" },
@@ -27,10 +36,13 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://jignesh-photofolio.vercel.app"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://jignesh-photofolio.vercel.app"
+  ),
   openGraph: {
     title: "Jignesh Prajapati | Mobile Photography Portfolio",
-    description: "Explore the mobile photography showcases, city street scenes, and nature highlights of Jignesh Prajapati.",
+    description:
+      "Explore the mobile photography showcases, city street scenes, and nature highlights of Jignesh Prajapati.",
     url: "https://jignesh-photofolio.vercel.app",
     siteName: "JP Portfolio",
     images: [
@@ -47,7 +59,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Jignesh Prajapati | Mobile Photography Portfolio",
-    description: "Personal mobile photography captures and cinematic reels by Jignesh Prajapati.",
+    description:
+      "Personal mobile photography captures and video clips by Jignesh Prajapati.",
     images: ["/photos/WhatsApp%20Image%202026-07-16%20at%205.59.35%20PM.jpeg"],
   },
   verification: {
@@ -63,13 +76,20 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${playfair.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${inter.variable} ${playfair.variable} ${plexMono.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(localStorage.getItem('theme')==='light'){document.documentElement.classList.add('light-mode');}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="bg-bg-primary text-text-light font-sans min-h-full flex flex-col">
-        <LenisProvider>
-          <CustomCursor />
-          {children}
-        </LenisProvider>
+        <MotionProvider>
+          <LenisProvider>{children}</LenisProvider>
+        </MotionProvider>
       </body>
     </html>
   );

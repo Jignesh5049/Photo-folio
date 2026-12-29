@@ -1,30 +1,45 @@
 "use client";
 
-import React, { useState, use } from "react";
-import { projects, Project } from "@/data/portfolioData";
+import { useState, use } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Play } from "lucide-react";
+import {
+  projects,
+  formatFrameNumber,
+  shortDeviceName,
+} from "@/data/portfolioData";
+import { getImageDimensions } from "@/data/mediaDimensions";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import AmbientVideo from "@/components/ui/AmbientVideo";
 import Lightbox from "@/components/ui/Lightbox";
 import VideoModal from "@/components/ui/VideoModal";
-import Link from "next/link";
-import { Camera, MapPin, Settings, Calendar, ArrowLeft, ArrowRight, Play, Eye } from "lucide-react";
-import MagneticButton from "@/components/ui/MagneticButton";
+import FullBleedRule from "@/components/ui/FullBleedRule";
+import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
+import LazyImage from "@/components/ui/LazyImage";
+import StoryChapter from "@/components/ui/StoryChapter";
+import { WordReveal } from "@/components/ui/TextReveal";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
 }
 
+function fileNameFromSrc(src: string): string {
+  const raw = src.split("/").pop() ?? "";
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 export default function ProjectPage({ params }: ProjectPageProps) {
-  // Unwrap params using React's use hook
   const { slug } = use(params);
 
   const currentIndex = projects.findIndex((p) => p.slug === slug);
   const project = projects[currentIndex];
-
-  // Next Project for continuous loop navigation
   const nextProject = projects[(currentIndex + 1) % projects.length];
 
-  // Lightbox State
   const [lightbox, setLightbox] = useState<{
     isOpen: boolean;
     images: string[];
@@ -35,265 +50,253 @@ export default function ProjectPage({ params }: ProjectPageProps) {
     currentIndex: 0,
   });
 
-  // Video State
   const [activeVideo, setActiveVideo] = useState<{
     url: string;
     title: string;
+    meta: string;
   } | null>(null);
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-bg-primary flex flex-col justify-center items-center text-white">
-        <h1 className="text-3xl font-serif mb-4">Project Not Found</h1>
-        <Link href="/" className="text-accent-gold hover:underline flex items-center gap-2">
-          <ArrowLeft size={16} /> Return to Home
-        </Link>
+      <div className="min-h-screen bg-bg-primary text-text-light flex flex-col">
+        <Header />
+        <main className="flex-1 flex flex-col items-center justify-center px-6">
+          <h1 className="text-[32px] font-serif mb-4">Collection not found</h1>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-light"
+          >
+            <ArrowLeft size={16} strokeWidth={1.5} />
+            Back to home
+          </Link>
+        </main>
+        <FullBleedRule />
+        <Footer />
       </div>
     );
   }
 
-  const openLightbox = (imageIndex: number) => {
-    setLightbox({
-      isOpen: true,
-      images: project.images,
-      currentIndex: imageIndex,
-    });
-  };
-
-  const handleLightboxNavigate = (index: number) => {
-    setLightbox((prev) => ({ ...prev, currentIndex: index }));
-  };
-
   return (
-    <div className="min-h-screen bg-bg-primary text-white flex flex-col justify-between">
+    <div className="min-h-screen bg-bg-primary text-text-light flex flex-col">
+      <ScrollProgressBar />
       <Header />
 
-      {/* Hero Cover */}
-      <section className="relative h-[80vh] w-full flex items-end overflow-hidden bg-black select-none">
-        {/* Cover Video loop if available, else Image */}
-        {project.videoUrl ? (
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover opacity-50"
-            src={project.videoUrl}
-          />
-        ) : (
-          <img
-            src={project.coverImage}
-            alt={project.title}
-            className="absolute inset-0 w-full h-full object-cover opacity-55 scale-105"
-          />
-        )}
-
-        {/* Ambient Overlay Vignette */}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg-primary via-bg-primary/20 to-bg-primary/60" />
-
-        {/* Hero text */}
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 w-full pb-16">
-          <Link
-            href="/#gallery"
-            className="flex items-center gap-2 text-xs uppercase tracking-widest text-accent-gold hover:text-white transition-colors duration-300 mb-6 font-mono w-max"
-          >
-            <ArrowLeft size={14} /> Back to Gallery
-          </Link>
-          
-          <span className="text-xs uppercase tracking-[0.25em] text-accent-gold font-mono mb-2 block">
-            {project.category} / {project.year}
-          </span>
-          <h1 className="text-4xl md:text-7xl font-serif text-white uppercase tracking-wide leading-none max-w-3xl">
-            {project.title}
-          </h1>
-          <p className="text-sm md:text-lg text-text-muted mt-4 font-light tracking-wide max-w-xl">
-            {project.subtitle}
-          </p>
-        </div>
-      </section>
-
-      {/* Metadata & Narrative Info Block */}
-      <section className="py-20 max-w-7xl mx-auto px-6 md:px-12 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 border-b border-white/5">
-        {/* Description Column: Col Span 7 */}
-        <div className="lg:col-span-7">
-          <span className="text-[10px] uppercase tracking-widest text-accent-gold font-mono mb-3 block">
-            Project Narrative
-          </span>
-          <p className="text-text-muted text-sm md:text-base leading-relaxed font-light">
-            {project.description}
-          </p>
-        </div>
-
-        {/* Camera Spec Column: Col Span 5 */}
-        <div className="lg:col-span-5 bg-bg-secondary border border-white/5 p-6 rounded-sm space-y-6">
-          <span className="text-[10px] uppercase tracking-widest text-accent-gold font-mono block border-b border-white/5 pb-2">
-            Technical Details
-          </span>
-          
-          <div className="grid grid-cols-2 gap-y-6 gap-x-4 text-xs md:text-sm text-text-muted">
-            <div className="space-y-1">
-              <span className="text-[9px] uppercase tracking-widest text-text-muted/50 font-mono block">
-                Location
-              </span>
-              <span className="flex items-center gap-1 text-white">
-                <MapPin size={12} className="text-accent-gold" />
-                {project.location}
-              </span>
-            </div>
-            
-            <div className="space-y-1">
-              <span className="text-[9px] uppercase tracking-widest text-text-muted/50 font-mono block">
-                Camera Body
-              </span>
-              <span className="flex items-center gap-1 text-white">
-                <Camera size={12} className="text-accent-gold" />
-                {project.camera}
-              </span>
-            </div>
-
-            <div className="space-y-1">
-              <span className="text-[9px] uppercase tracking-widest text-text-muted/50 font-mono block">
-                Optical Glass
-              </span>
-              <span className="text-white block truncate">
-                {project.lens}
-              </span>
-            </div>
-
-            <div className="space-y-1">
-              <span className="text-[9px] uppercase tracking-widest text-text-muted/50 font-mono block">
-                Settings Configuration
-              </span>
-              <span className="flex items-center gap-1 text-white">
-                <Settings size={12} className="text-accent-gold" />
-                {project.settings.aperture} • {project.settings.shutter} • ISO {project.settings.iso}
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Editorial Multi-grid Gallery */}
-      <section className="py-20 max-w-7xl mx-auto px-6 md:px-12 w-full">
-        <span className="text-[10px] uppercase tracking-widest text-accent-gold font-mono mb-8 block">
-          Editorial Gallery
-        </span>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {project.images.map((image, index) => {
-            // Editorial layout sizes
-            const isFullWidth = index === 0 || index === project.images.length - 1;
-            const sizeClass = isFullWidth ? "md:col-span-2 aspect-[16/9]" : "aspect-[3/4] md:aspect-square";
-            
-            return (
-              <div
-                key={index}
-                onClick={() => openLightbox(index)}
-                className={`group relative rounded-sm overflow-hidden border border-white/5 bg-bg-secondary ${sizeClass} cursor-none`}
-                data-cursor="view"
+      <main className="flex-1 pt-28 md:pt-32">
+        {/* Header & Cover */}
+        <section className="pb-16">
+          <div className="max-w-7xl mx-auto px-6 md:px-12">
+            <div className="mb-8">
+              <Link
+                href="/#gallery"
+                className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-light transition-colors duration-150"
               >
-                <img
-                  src={image}
-                  alt={`${project.title} detail ${index + 1}`}
-                  className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-103"
-                  loading="lazy"
-                />
-                
-                {/* Overlay hover */}
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500" />
-                
-                {/* Float button */}
-                <div className="absolute top-4 right-4 p-2.5 bg-black/60 backdrop-blur-md rounded-full border border-white/10 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <Eye size={16} />
+                <ArrowLeft size={16} strokeWidth={1.5} />
+                Back to gallery
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+              <div className="lg:col-span-5 space-y-6">
+                <p className="font-mono text-xs text-text-muted tabular-nums">
+                  {project.location} · {project.year} · {project.images.length}{" "}
+                  frames
+                </p>
+                <h1 className="text-[36px] md:text-[48px] leading-[1.08] tracking-[-0.02em] font-serif text-text-light">
+                  <WordReveal text={project.title} immediate stagger={0.06} />
+                </h1>
+                <p className="text-[16px] leading-[1.7] text-text-secondary">
+                  {project.description}
+                </p>
+
+                <dl className="pt-6 border-t border-border-light grid grid-cols-2 gap-6 text-sm">
+                  <div>
+                    <dt className="font-mono text-xs text-text-muted mb-1">
+                      Camera
+                    </dt>
+                    <dd className="text-text-light">{project.camera}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-xs text-text-muted mb-1">
+                      Lens
+                    </dt>
+                    <dd className="text-text-light">{project.lens}</dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="font-mono text-xs text-text-muted mb-1">
+                      Typical settings
+                    </dt>
+                    <dd className="font-mono text-xs text-text-secondary tabular-nums">
+                      {project.settings.aperture} · {project.settings.shutter} ·
+                      ISO {project.settings.iso}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="lg:col-span-7">
+                <div className="ui-media aspect-video">
+                  {project.videoUrl ? (
+                    <AmbientVideo
+                      poster={project.coverImage}
+                      className="w-full h-full object-cover block"
+                      src={project.videoUrl}
+                    />
+                  ) : (
+                    <img
+                      src={project.coverImage}
+                      alt={project.title}
+                      className="w-full h-full object-cover block"
+                    />
+                  )}
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </section>
+            </div>
+          </div>
+        </section>
 
-      {/* Video Content Block (If available) */}
-      {project.videos && project.videos.length > 0 && (
-        <section className="py-20 bg-bg-secondary border-t border-b border-white/5 w-full">
+        <FullBleedRule />
+
+        {/* Photographs grid */}
+        <section className="py-16">
           <div className="max-w-7xl mx-auto px-6 md:px-12">
-            <span className="text-[10px] uppercase tracking-widest text-accent-gold font-mono mb-8 block">
-              Cinematic Film Clips
-            </span>
-            
-            <div className="columns-1 md:columns-2 gap-10">
-              {project.videos.map((vid, index) => {
-                const isPortrait = vid.aspectRatio === 'portrait';
-                return (
-                  <div
-                    key={index}
-                    onClick={() => setActiveVideo({ url: vid.url, title: vid.title })}
-                    className={`group relative bg-[#0A0A0A] border border-white/5 rounded-sm overflow-hidden cursor-none break-inside-avoid mb-10 ${
-                      isPortrait ? 'aspect-[9/16]' : 'aspect-video'
-                    }`}
-                    data-cursor="play"
-                  >
-                    <img
-                      src={vid.thumbnail}
-                      alt={vid.title}
-                      className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-103 transition-all duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
-                    
-                    <div className="absolute bottom-0 left-0 w-full p-6 flex items-end justify-between z-10">
-                      <div>
-                        <h4 className="text-lg font-serif text-white group-hover:text-accent-gold transition-colors duration-300">
-                          {vid.title}
-                        </h4>
-                        <span className="text-xs text-text-muted">
-                          {vid.duration} • {vid.resolution}
-                        </span>
-                      </div>
+            <h2 className="text-[28px] md:text-[32px] leading-[1.15] tracking-[-0.02em] font-serif text-text-light mb-8">
+              Photographs
+            </h2>
 
-                      <div className="p-3 bg-accent-gold text-bg-primary rounded-full">
-                        <Play size={16} fill="currentColor" />
-                      </div>
-                    </div>
-                  </div>
+            <div className="columns-1 sm:columns-2 lg:columns-3 gap-6">
+              {project.images.map((image, index) => {
+                const dim = getImageDimensions(fileNameFromSrc(image));
+                return (
+                  <StoryChapter
+                    key={image}
+                    delay={(index % 3) * 0.05}
+                    className="break-inside-avoid mb-8"
+                  >
+                    <figure className="group">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightbox({
+                            isOpen: true,
+                            images: project.images,
+                            currentIndex: index,
+                          })
+                        }
+                        style={{ aspectRatio: `${dim.width} / ${dim.height}` }}
+                        className="ui-media block w-full group-hover:border-border-strong transition-[border-color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.99]"
+                        aria-label={`Open ${project.title} frame ${formatFrameNumber(index)}`}
+                      >
+                        <LazyImage
+                          src={image}
+                          width={dim.width}
+                          height={dim.height}
+                          alt={`${project.title} frame ${index + 1}`}
+                        />
+                      </button>
+                      <figcaption className="mt-2 font-mono text-xs text-text-muted tabular-nums">
+                        {formatFrameNumber(index)} ·{" "}
+                        {shortDeviceName(project.camera)}
+                      </figcaption>
+                    </figure>
+                  </StoryChapter>
                 );
               })}
             </div>
           </div>
         </section>
-      )}
 
-      {/* Next Project Footer Anchor Banner */}
-      <section className="relative h-[45vh] w-full flex items-center justify-center overflow-hidden bg-black select-none border-t border-white/5">
-        <img
-          src={nextProject.coverImage}
-          alt={nextProject.title}
-          className="absolute inset-0 w-full h-full object-cover opacity-30 scale-105"
-        />
-        <div className="absolute inset-0 bg-bg-primary/80" />
-        
-        <div className="relative z-10 text-center max-w-xl px-6 flex flex-col items-center">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-accent-gold font-mono mb-2 block">
-            Continue Journey
-          </span>
-          <Link href={`/project/${nextProject.slug}`} className="group block">
-            <h2 className="text-3xl md:text-5xl font-serif text-white group-hover:text-accent-gold transition-colors duration-500 uppercase tracking-widest leading-none mb-6">
-              Next Project
-            </h2>
-            <p className="text-text-muted text-xs uppercase tracking-widest flex items-center justify-center gap-1.5 hover:text-white transition-colors">
-              Explore {nextProject.title} <ArrowRight size={14} />
-            </p>
-          </Link>
-        </div>
-      </section>
+        {/* Video clips */}
+        {project.videos && project.videos.length > 0 && (
+          <>
+            <FullBleedRule />
+            <section className="py-16 bg-bg-secondary">
+              <div className="max-w-7xl mx-auto px-6 md:px-12">
+                <h2 className="text-[28px] md:text-[32px] leading-[1.15] tracking-[-0.02em] font-serif text-text-light mb-8">
+                  Video clips
+                </h2>
 
+                <div className="columns-1 md:columns-2 gap-8">
+                  {project.videos.map((vid, index) => {
+                    const isPortrait = vid.aspectRatio === "portrait";
+                    const aspectLabel = isPortrait ? "9:16" : "16:9";
+                    return (
+                      <figure key={vid.url} className="break-inside-avoid mb-8">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveVideo({
+                              url: vid.url,
+                              title: vid.title,
+                              meta: `${vid.category} · ${vid.device} · ${aspectLabel}`,
+                            })
+                          }
+                          className={`group ui-media relative block w-full bg-bg-deep hover:border-border-strong transition-[border-color] duration-150 ${
+                            isPortrait ? "aspect-[9/16]" : "aspect-video"
+                          }`}
+                          aria-label={`Play ${vid.title}`}
+                        >
+                          <img
+                            src={vid.thumbnail}
+                            alt={vid.title}
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                          <span className="absolute bottom-4 right-4 w-10 h-10 ui-control bg-bg-primary border-border-strong text-text-light flex items-center justify-center group-hover:bg-accent-gold group-hover:text-accent-contrast group-hover:border-transparent transition-[background-color,color] duration-150">
+                            <Play size={16} strokeWidth={1.5} />
+                          </span>
+                        </button>
+                        <figcaption className="mt-3 flex items-baseline justify-between gap-4">
+                          <span className="text-sm text-text-light truncate">
+                            {vid.title}
+                          </span>
+                          <span className="font-mono text-xs text-text-muted shrink-0 tabular-nums">
+                            {formatFrameNumber(index)} ·{" "}
+                            {shortDeviceName(vid.device)} · {aspectLabel}
+                          </span>
+                        </figcaption>
+                      </figure>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        <FullBleedRule />
+
+        {/* Next collection */}
+        <section className="py-12">
+          <div className="max-w-7xl mx-auto px-6 md:px-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div>
+              <p className="font-mono text-xs text-text-muted mb-1">
+                Next collection
+              </p>
+              <h2 className="text-2xl md:text-3xl font-serif text-text-light">
+                {nextProject.title}
+              </h2>
+            </div>
+            <Link
+              href={`/project/${nextProject.slug}`}
+              className="h-11 px-5 ui-control bg-bg-secondary border-border-strong text-text-light text-sm font-medium inline-flex items-center gap-2 hover:bg-bg-raised transition-colors duration-150 self-start sm:self-auto"
+            >
+              View collection
+              <ArrowRight size={16} strokeWidth={1.5} />
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <FullBleedRule />
       <Footer />
 
-      {/* Lightbox Module */}
       <Lightbox
         isOpen={lightbox.isOpen}
         images={lightbox.images}
         currentIndex={lightbox.currentIndex}
         onClose={() => setLightbox((prev) => ({ ...prev, isOpen: false }))}
-        onNavigate={handleLightboxNavigate}
+        onNavigate={(index) =>
+          setLightbox((prev) => ({ ...prev, currentIndex: index }))
+        }
         title={project.title}
         location={project.location}
         camera={project.camera}
@@ -301,12 +304,12 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         settings={project.settings}
       />
 
-      {/* Video Modal Player */}
       {activeVideo && (
         <VideoModal
-          isOpen={!!activeVideo}
+          isOpen={Boolean(activeVideo)}
           videoUrl={activeVideo.url}
           title={activeVideo.title}
+          meta={activeVideo.meta}
           onClose={() => setActiveVideo(null)}
         />
       )}

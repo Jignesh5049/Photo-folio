@@ -3,64 +3,106 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, Sun, Moon } from "lucide-react";
+import {
+  Menu,
+  X,
+  Sun,
+  Moon,
+  Home as HomeIcon,
+  Images,
+  Film,
+  User,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  EASE_OUT_EXPO,
+  SPRING_TAB,
+  SPRING_ICON,
+  usePrefersReducedMotion,
+} from "@/lib/motion";
 
 interface NavLink {
   label: string;
   href: string;
+  icon: typeof HomeIcon;
 }
 
 const navLinks: NavLink[] = [
-  { label: "Home", href: "/" },
-  { label: "Gallery", href: "/gallery" },
-  { label: "Videos", href: "/videos" },
-  { label: "About", href: "/about" },
+  { label: "Home", href: "/", icon: HomeIcon },
+  { label: "Gallery", href: "/gallery", icon: Images },
+  { label: "Videos", href: "/videos", icon: Film },
+  { label: "About", href: "/about", icon: User },
 ];
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const pathname = usePathname();
   const router = useRouter();
+  const reducedMotion = usePrefersReducedMotion();
 
-  // Scroll detection for transition
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 50);
     };
-
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Sync theme status
   useEffect(() => {
-    if (document.documentElement.classList.contains("light-mode")) {
+    const saved = window.localStorage.getItem("theme");
+    if (saved === "light") {
+      document.documentElement.classList.add("light-mode");
+      setTheme("light");
+    } else if (saved === "dark") {
+      document.documentElement.classList.remove("light-mode");
+      setTheme("dark");
+    } else if (document.documentElement.classList.contains("light-mode")) {
       setTheme("light");
     }
   }, []);
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, link: NavLink) => {
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    link: NavLink
+  ) => {
     e.preventDefault();
     setMobileMenuOpen(false);
     router.push(link.href);
   };
 
   const isLinkActive = (link: NavLink) => {
-    return pathname === link.href;
+    return link.href === "/"
+      ? pathname === "/"
+      : pathname.startsWith(link.href);
   };
 
-  // Concentric water-ripple theme toggle wave effect
+  const applyTheme = (nextTheme: "dark" | "light") => {
+    if (nextTheme === "light") {
+      document.documentElement.classList.add("light-mode");
+    } else {
+      document.documentElement.classList.remove("light-mode");
+    }
+    window.localStorage.setItem("theme", nextTheme);
+    setTheme(nextTheme);
+  };
+
+  // Concentric water-ripple theme toggle wave effect (instant swap when reduced motion is enabled)
   const toggleThemeWithRipple = (e: React.MouseEvent<HTMLButtonElement>) => {
     const nextTheme = theme === "dark" ? "light" : "dark";
-    
-    // Mouse coords
+
+    if (reducedMotion) {
+      applyTheme(nextTheme);
+      return;
+    }
+
     const x = e.clientX;
     const y = e.clientY;
 
@@ -75,8 +117,11 @@ export default function Header() {
     container.style.overflow = "hidden";
     document.body.appendChild(container);
 
-    const targetBg = nextTheme === "light" ? "#F9F9FB" : "#0A0A0A";
-    const maxRadius = Math.max(x, window.innerWidth - x) + Math.max(y, window.innerHeight - y) + 200;
+    const targetBg = nextTheme === "light" ? "#f7f4ee" : "#161513";
+    const maxRadius =
+      Math.max(x, window.innerWidth - x) +
+      Math.max(y, window.innerHeight - y) +
+      200;
 
     const circle = document.createElement("div");
     circle.style.position = "absolute";
@@ -86,135 +131,273 @@ export default function Header() {
     circle.style.height = "10px";
     circle.style.borderRadius = "50%";
     circle.style.transform = "translate(-50%, -50%) scale(0)";
-    circle.style.transition = "transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)";
+    circle.style.transition = "transform 0.85s cubic-bezier(0.16, 1, 0.3, 1)";
     circle.style.pointerEvents = "none";
     circle.style.backgroundColor = targetBg;
     circle.style.opacity = "1";
 
     container.appendChild(circle);
 
-    // Expanding sequence
     setTimeout(() => {
       const scaleVal = maxRadius / 5;
       circle.style.transform = `translate(-50%, -50%) scale(${scaleVal})`;
-    }, 50);
+    }, 30);
 
-    // Swapping document themes half-way
     setTimeout(() => {
-      if (nextTheme === "light") {
-        document.documentElement.classList.add("light-mode");
-      } else {
-        document.documentElement.classList.remove("light-mode");
-      }
-      setTheme(nextTheme);
-    }, 400);
+      applyTheme(nextTheme);
+    }, 380);
 
-    // Fade out overlay container earlier
     setTimeout(() => {
-      container.style.transition = "opacity 0.25s ease";
+      container.style.transition = "opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1)";
       container.style.opacity = "0";
       setTimeout(() => {
         if (container.parentNode) {
           document.body.removeChild(container);
         }
-      }, 250);
-    }, 550);
+      }, 300);
+    }, 560);
   };
+
+  const overDarkHero = pathname === "/" && !isScrolled && !mobileMenuOpen;
+  const iconTransition = reducedMotion ? { duration: 0 } : SPRING_ICON;
+  const tabTransition = reducedMotion ? { duration: 0 } : SPRING_TAB;
+  const instantZero = { duration: 0 };
 
   return (
     <>
       <header
-        className={`fixed z-[999] transition-all duration-500 ease-in-out left-1/2 -translate-x-1/2 flex items-center justify-between bg-[#0A0A0A]/85 backdrop-blur-md ${
-          isScrolled 
-            ? "w-[90%] max-w-3xl top-4 py-2.5 px-6 rounded-full border border-white/10 shadow-2xl" 
-            : "w-full max-w-full top-0 py-6 px-6 md:px-12 rounded-none border-transparent bg-transparent backdrop-blur-none"
+        className={`fixed z-[999] left-1/2 -translate-x-1/2 flex items-center justify-between transition-[width,max-width,top,padding,background-color,border-color,border-radius,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          isScrolled
+            ? "w-[92%] max-w-3xl top-4 py-2 px-5 rounded-full border border-border-strong header-surface"
+            : "w-full max-w-full top-0 py-5 px-6 md:px-12 rounded-none border border-transparent bg-transparent"
         }`}
+        style={isScrolled ? { boxShadow: "var(--shadow-soft)" } : undefined}
       >
         <div className="w-full flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="group flex items-center gap-3">
-            <img 
-              src="/logo.png" 
-              alt="JP Logo" 
-              className="h-8 w-8 object-contain invert transition-transform duration-300 group-hover:scale-105"
+          <Link
+            href="/"
+            className="group inline-flex items-center gap-2.5"
+            aria-label="Jignesh Prajapati Home"
+          >
+            <motion.img
+              src="/logo.png"
+              width={225}
+              height={225}
+              alt="JP Logo"
+              whileHover={reducedMotion ? undefined : { rotate: -6, scale: 1.06 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+              transition={iconTransition}
+              className={`h-8 w-8 object-contain ${
+                overDarkHero ? "invert" : "logo-mark"
+              }`}
             />
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8">
+          {/* Desktop Navigation */}
+          <nav
+            className="hidden md:flex items-center gap-1"
+            onMouseLeave={() => setHoveredHref(null)}
+            aria-label="Main navigation"
+          >
             {navLinks.map((link) => {
               const active = isLinkActive(link);
+              const hovered = hoveredHref === link.href;
+              const Icon = link.icon;
               return (
                 <a
                   key={link.label}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link)}
-                  className="relative text-xs uppercase tracking-widest text-text-muted hover:text-text-light transition-colors duration-300 py-2 group flex items-center gap-1.5"
+                  onMouseEnter={() => setHoveredHref(link.href)}
+                  className={`relative px-3.5 h-9 rounded-full text-xs tracking-wide inline-flex items-center gap-2 transition-colors duration-200 ${
+                    overDarkHero
+                      ? active
+                        ? "text-white"
+                        : "text-white/70 hover:text-white"
+                      : active
+                      ? "text-text-light"
+                      : "text-text-secondary hover:text-text-light"
+                  }`}
                 >
-                  <AnimatePresence>
-                    {active && (
-                      <motion.span 
-                        layoutId="activeDot"
-                        className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] shadow-[0_0_8px_rgba(74,222,128,0.6)]"
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                      />
-                    )}
-                  </AnimatePresence>
-                  {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId={reducedMotion ? undefined : "activeNavPill"}
+                      transition={tabTransition}
+                      className={`absolute inset-0 rounded-full ${
+                        overDarkHero
+                          ? "bg-white/15 border border-white/20"
+                          : "bg-bg-raised border border-border-strong"
+                      }`}
+                    />
+                  )}
+                  <motion.span
+                    className="relative z-10 inline-flex"
+                    animate={
+                      reducedMotion
+                        ? { y: 0, scale: 1 }
+                        : {
+                            y: hovered ? -1.5 : 0,
+                            scale: hovered || active ? 1.08 : 1,
+                          }
+                    }
+                    transition={iconTransition}
+                  >
+                    <Icon size={14} strokeWidth={1.6} />
+                  </motion.span>
+                  <span className="relative z-10 font-medium">{link.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId={reducedMotion ? undefined : "activeNavUnderline"}
+                      transition={tabTransition}
+                      className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-accent-gold"
+                    />
+                  )}
                 </a>
               );
             })}
           </nav>
 
-          {/* Desktop Actions Block: Theme Toggle */}
-          <div className="hidden md:flex items-center gap-4 relative">
-            {/* Theme Toggle Button */}
-            <button
+          {/* Desktop Theme Toggle */}
+          <div className="hidden md:flex items-center">
+            <motion.button
+              type="button"
               onClick={toggleThemeWithRipple}
-              className="p-2 text-text-muted hover:text-accent-gold transition-colors duration-300 rounded-full border border-white/10 bg-transparent hover:bg-white/5 flex items-center justify-center cursor-none"
-              data-cursor="grow"
-              title="Toggle Theme Mode"
-              aria-label="Toggle Theme Mode"
+              whileHover={reducedMotion ? undefined : { scale: 1.06 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+              transition={iconTransition}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center overflow-hidden transition-colors duration-200 ${
+                overDarkHero
+                  ? "text-white/85 border-white/25 hover:bg-white/10"
+                  : "text-text-secondary hover:text-text-light border-border-strong hover:bg-bg-raised"
+              }`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
+              {reducedMotion ? (
+                theme === "dark" ? (
+                  <Sun size={15} strokeWidth={1.6} />
+                ) : (
+                  <Moon size={15} strokeWidth={1.6} />
+                )
+              ) : (
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    initial={{ rotate: -60, opacity: 0, scale: 0.7 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 60, opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+                    className="inline-flex"
+                  >
+                    {theme === "dark" ? (
+                      <Sun size={15} strokeWidth={1.6} />
+                    ) : (
+                      <Moon size={15} strokeWidth={1.6} />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+              )}
+            </motion.button>
           </div>
 
-          {/* Mobile Menu Toggle Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden text-white hover:text-accent-gold transition-colors duration-300 focus:outline-none"
-            aria-label="Toggle Navigation Menu"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          {/* Mobile Controls */}
+          <div className="md:hidden flex items-center gap-2">
+            <motion.button
+              type="button"
+              onClick={toggleThemeWithRipple}
+              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+              transition={iconTransition}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors duration-200 ${
+                overDarkHero
+                  ? "text-white/85 border-white/25"
+                  : "text-text-secondary border-border-strong"
+              }`}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? (
+                <Sun size={15} strokeWidth={1.6} />
+              ) : (
+                <Moon size={15} strokeWidth={1.6} />
+              )}
+            </motion.button>
+
+            <motion.button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+              transition={iconTransition}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors duration-200 ${
+                overDarkHero
+                  ? "text-white border-white/25"
+                  : "text-text-light border-border-strong"
+              }`}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? (
+                <X size={18} strokeWidth={1.6} />
+              ) : (
+                <Menu size={18} strokeWidth={1.6} />
+              )}
+            </motion.button>
+          </div>
         </div>
       </header>
 
       {/* Mobile Drawer Menu */}
-      <div
-        className={`fixed inset-0 z-[998] bg-[#0A0A0A]/98 backdrop-blur-lg flex flex-col justify-center items-center transition-all duration-500 ease-in-out md:hidden ${
-          mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        <nav className="flex flex-col items-center gap-8">
-          {navLinks.map((link, idx) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={(e) => handleLinkClick(e, link)}
-              className="text-2xl font-serif text-white hover:text-accent-gold transition-colors duration-300 py-2 block tracking-wider"
-              style={{
-                transitionDelay: `${idx * 75}ms`,
-                transform: mobileMenuOpen ? "translateY(0)" : "translateY(20px)",
-                opacity: mobileMenuOpen ? 1 : 0,
-              }}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+            transition={
+              reducedMotion
+                ? instantZero
+                : { duration: 0.35, ease: EASE_OUT_EXPO }
+            }
+            className="fixed inset-0 z-[998] modal-surface backdrop-blur-lg flex flex-col justify-center items-center md:hidden"
+          >
+            <nav
+              className="flex flex-col items-center gap-6"
+              aria-label="Mobile navigation"
             >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      </div>
+              {navLinks.map((link, idx) => {
+                const Icon = link.icon;
+                const active = isLinkActive(link);
+                return (
+                  <motion.a
+                    key={link.label}
+                    href={link.href}
+                    onClick={(e) => handleLinkClick(e, link)}
+                    initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                    transition={
+                      reducedMotion
+                        ? instantZero
+                        : {
+                            duration: 0.5,
+                            delay: idx * 0.055,
+                            ease: EASE_OUT_EXPO,
+                          }
+                    }
+                    className={`inline-flex items-center gap-3 text-2xl font-serif py-2 transition-colors duration-200 ${
+                      active
+                        ? "text-accent-gold"
+                        : "text-text-light hover:text-accent-gold"
+                    }`}
+                  >
+                    <Icon size={20} strokeWidth={1.5} />
+                    <span>{link.label}</span>
+                  </motion.a>
+                );
+              })}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
