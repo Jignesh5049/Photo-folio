@@ -9,27 +9,25 @@ export interface ProjectSettings {
 export interface VideoItem {
   url: string;
   title: string;
-  duration: string;
-  resolution: string;
+  device: string;
   category: string;
   thumbnail: string;
-  aspectRatio?: 'landscape' | 'portrait';
+  aspectRatio?: "landscape" | "portrait";
 }
-
 
 export interface Project {
   slug: string;
   title: string;
   subtitle: string;
   description: string;
-  category: string; // matches category slug
+  category: string;
   location: string;
   year: string;
   camera: string;
   lens: string;
   settings: ProjectSettings;
   coverImage: string;
-  videoUrl?: string; // Optional cover video loop
+  videoUrl?: string;
   images: string[];
   videos?: VideoItem[];
   featured: boolean;
@@ -61,7 +59,13 @@ export interface Testimonial {
 export interface GearItem {
   name: string;
   spec: string;
-  category: 'Body' | 'Lens' | 'Drone' | 'Lighting' | 'Accessories';
+  category: "Phone" | "Software" | "Support";
+}
+
+export interface ProcessStep {
+  step: string;
+  title: string;
+  description: string;
 }
 
 export interface TimelineItem {
@@ -102,201 +106,228 @@ export interface PersonalInfo {
   awards: AwardItem[];
 }
 
-// Group images into categories
-const natureImages = localImages.filter(img => img.category === 'Nature').map(img => img.src);
-const streetImages = localImages.filter(img => img.category === 'Cityscape').map(img => img.src);
-const lifeImages = localImages.filter(img => img.category === 'Everyday Life').map(img => img.src);
-const lowlightImages = localImages.filter(img => img.category === 'Low Light').map(img => img.src);
+export function shortDeviceName(device: string): string {
+  return device.replace(/^Samsung Galaxy\s+/i, "").replace(/^Samsung\s+/i, "");
+}
 
-// Group videos into categories
-const natureVideos = localVideos.filter(v => v.category === 'Nature');
-const streetVideos = localVideos.filter(v => v.category === 'Cityscape');
-const lifeVideos = localVideos.filter(v => v.category === 'Everyday Life');
-const lowlightVideos = localVideos.filter(v => v.category === 'Low Light');
+export function formatFrameNumber(index: number): string {
+  return String(index + 1).padStart(2, "0");
+}
+
+const natureImages = localImages
+  .filter((img) => img.category === "Nature")
+  .map((img) => img.src);
+const streetImages = localImages
+  .filter((img) => img.category === "Cityscape")
+  .map((img) => img.src);
+const lifeImages = localImages
+  .filter((img) => img.category === "Everyday Life")
+  .map((img) => img.src);
+const lowlightImages = localImages
+  .filter((img) => img.category === "Low Light")
+  .map((img) => img.src);
+
+const natureVideos = localVideos.filter((v) => v.category === "Nature");
+const streetVideos = localVideos.filter((v) => v.category === "Cityscape");
+const lifeVideos = localVideos.filter((v) => v.category === "Everyday Life");
+const lowlightVideos = localVideos.filter((v) => v.category === "Low Light");
 
 export const categories: Category[] = [
   {
-    slug: 'nature',
-    name: 'Nature & Landscape',
-    description: 'A study of natural light, immense scale, and geographical storytelling.',
-    coverImage: natureImages[0] || 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1200&q=80',
+    slug: "nature",
+    name: "Nature & Landscape",
+    description:
+      "Natural light, wide horizons, and outdoor frames across Gujarat.",
+    coverImage:
+      natureImages[0] ||
+      "/photos/WhatsApp%20Image%202026-07-16%20at%205.59.35%20PM.jpeg",
   },
   {
-    slug: 'street',
-    name: 'Street & Cityscape',
-    description: 'Raw, unscripted moments of human expression and urban textures.',
-    coverImage: streetImages[0] || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+    slug: "street",
+    name: "Street & Cityscape",
+    description:
+      "Everyday urban geometry, roads, and candid street scenes.",
+    coverImage:
+      streetImages[0] ||
+      "/photos/WhatsApp%20Image%202026-07-16%20at%205.59.42%20PM%20(2).jpeg",
   },
   {
-    slug: 'life',
-    name: 'Everyday Life',
-    description: 'Capturing details, stories, and beauty in the mundane.',
-    coverImage: lifeImages[0] || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+    slug: "life",
+    name: "Everyday Life",
+    description:
+      "Quiet details, shapes, and passing moments from daily routines.",
+    coverImage:
+      lifeImages[0] ||
+      "/photos/WhatsApp%20Image%202026-07-16%20at%205.59.42%20PM%20(3).jpeg",
   },
   {
-    slug: 'lowlight',
-    name: 'Low Light & Shadow',
-    description: 'Playing with contrast, neon vibes, and shadows in the dark.',
-    coverImage: lowlightImages[0] || 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
+    slug: "lowlight",
+    name: "Low Light & Shadow",
+    description:
+      "Night streets, reflections, and high-contrast frames after dusk.",
+    coverImage:
+      lowlightImages[0] ||
+      "/photos/WhatsApp%20Image%202026-07-16%20at%205.59.41%20PM.jpeg",
   },
 ];
+
+function mapVideos(
+  videos: typeof localVideos,
+  fallbackImages: string[],
+  categoryLabel: string
+): VideoItem[] {
+  return videos.map((v, idx) => ({
+    url: v.src,
+    title: `${categoryLabel} clip ${formatFrameNumber(idx)}`,
+    device: v.device,
+    category: categoryLabel,
+    thumbnail: fallbackImages[(idx + 1) % Math.max(fallbackImages.length, 1)] || "",
+    aspectRatio: v.aspectRatio,
+  }));
+}
 
 export const projects: Project[] = [
   {
-    slug: 'nature-landscapes',
-    title: 'Nature & Landscape',
-    subtitle: 'Scenic horizons and outdoor explorations.',
-    description: 'A visual exploration of the great outdoors. Featuring sunsets, mountains, open horizons, and organic details, this album explores the beauty of natural light and geographic patterns through mobile photography.',
-    category: 'nature',
-    location: 'Gujarat, India',
-    year: '2026',
-    camera: 'Samsung Galaxy S24 Ultra',
-    lens: 'Hasselblad/Expert RAW equivalent',
+    slug: "nature-landscapes",
+    title: "Nature & Landscape",
+    subtitle: "Scenic horizons and outdoor walks.",
+    description:
+      "Sunsets, open skies, trees, and shifting weather photographed on handheld phones while traveling across Gujarat.",
+    category: "nature",
+    location: "Gujarat, India",
+    year: "2026",
+    camera: "Samsung Galaxy S24 Ultra",
+    lens: "24mm main wide",
     settings: {
-      shutter: '1/500s',
-      aperture: 'f/1.7',
-      iso: '50',
+      shutter: "1/500s",
+      aperture: "f/1.7",
+      iso: "50",
     },
-    coverImage: natureImages[0] || 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1200&q=80',
-    // Loop through some videos if available, otherwise first video
-    videoUrl: natureVideos[0]?.src || '',
-    images: natureImages.length > 0 ? natureImages : ['https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1200&q=80'],
+    coverImage: natureImages[0] || "",
+    videoUrl: natureVideos[0]?.src || "",
+    images: natureImages,
     featured: true,
-    videos: natureVideos.map((v, idx) => ({
-      url: v.src,
-      title: v.title,
-      duration: '0:15',
-      resolution: '4K UltraHD',
-      category: 'Nature',
-      thumbnail: natureImages[(idx + 1) % natureImages.length] || natureImages[0] || 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1200&q=80',
-      aspectRatio: v.aspectRatio,
-    })),
+    videos: mapVideos(natureVideos, natureImages, "Nature"),
   },
   {
-    slug: 'street-cityscapes',
-    title: 'Street & Cityscape',
-    subtitle: 'Urban geometry, paths, and local textures.',
-    description: 'Exploring city life and urban lines. Free from heavy equipment, mobile photography enables blending in to snap authentic street perspectives, geometric structures, and human paths.',
-    category: 'street',
-    location: 'Ahmedabad, India',
-    year: '2026',
-    camera: 'Samsung Galaxy S21 FE',
-    lens: '26mm Main Wide Angle',
+    slug: "street-cityscapes",
+    title: "Street & Cityscape",
+    subtitle: "Urban geometry, paths, and local textures.",
+    description:
+      "Shooting with a phone lets you move lightly and frame streets, architecture, and passing light without attracting attention.",
+    category: "street",
+    location: "Ahmedabad, India",
+    year: "2026",
+    camera: "Samsung Galaxy S21 FE",
+    lens: "26mm main wide",
     settings: {
-      shutter: '1/250s',
-      aperture: 'f/1.8',
-      iso: '100',
+      shutter: "1/250s",
+      aperture: "f/1.8",
+      iso: "100",
     },
-    coverImage: streetImages[0] || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
-    videoUrl: streetVideos[0]?.src || '',
-    images: streetImages.length > 0 ? streetImages : ['https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80'],
+    coverImage: streetImages[0] || "",
+    videoUrl: streetVideos[0]?.src || "",
+    images: streetImages,
     featured: true,
-    videos: streetVideos.map((v, idx) => ({
-      url: v.src,
-      title: v.title,
-      duration: '0:12',
-      resolution: '1080p FullHD',
-      category: 'Cityscape',
-      thumbnail: streetImages[(idx + 1) % streetImages.length] || streetImages[0] || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
-      aspectRatio: v.aspectRatio,
-    })),
+    videos: mapVideos(streetVideos, streetImages, "Cityscape"),
   },
   {
-    slug: 'everyday-life',
-    title: 'Everyday Life',
-    subtitle: 'Candid stories and shapes in daily routines.',
-    description: 'A personal gallery of daily details, random shapes, and interesting textures. These photos represent the promptness of mobile cameras, snapping visual diary entries whenever inspiration strikes.',
-    category: 'life',
-    location: 'Gujarat, India',
-    year: '2025',
-    camera: 'Samsung Galaxy S21 FE',
-    lens: '26mm Main Camera',
+    slug: "everyday-life",
+    title: "Everyday Life",
+    subtitle: "Candid frames and textures from daily routines.",
+    description:
+      "A visual notebook of ordinary objects, light across walls, and unplanned scenes caught whenever something stood still long enough.",
+    category: "life",
+    location: "Gujarat, India",
+    year: "2025",
+    camera: "Samsung Galaxy S21 FE",
+    lens: "26mm main wide",
     settings: {
-      shutter: '1/125s',
-      aperture: 'f/1.8',
-      iso: '200',
+      shutter: "1/125s",
+      aperture: "f/1.8",
+      iso: "200",
     },
-    coverImage: lifeImages[0] || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
-    videoUrl: lifeVideos[0]?.src || '',
-    images: lifeImages.length > 0 ? lifeImages : ['https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80'],
+    coverImage: lifeImages[0] || "",
+    videoUrl: lifeVideos[0]?.src || "",
+    images: lifeImages,
     featured: true,
-    videos: lifeVideos.map((v, idx) => ({
-      url: v.src,
-      title: v.title,
-      duration: '0:10',
-      resolution: '1080p FullHD',
-      category: 'Everyday Life',
-      thumbnail: lifeImages[(idx + 1) % lifeImages.length] || lifeImages[0] || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
-      aspectRatio: v.aspectRatio,
-    })),
+    videos: mapVideos(lifeVideos, lifeImages, "Everyday Life"),
   },
   {
-    slug: 'low-light-shadows',
-    title: 'Low Light & Shadow',
-    subtitle: 'Vibrant colors and neon vibes in the dark.',
-    description: 'A study of shadows, reflections, and lights in low-light environments. Utilizing the Nightography capabilities of the S24 Ultra, this project showcases contrasty night scenes and long-exposure light trails.',
-    category: 'lowlight',
-    location: 'Ahmedabad, India',
-    year: '2026',
-    camera: 'Samsung Galaxy S24 Ultra',
-    lens: '24mm Ultra Night Lens',
+    slug: "low-light-shadows",
+    title: "Low Light & Shadow",
+    subtitle: "Reflections, streetlamps, and frames after dark.",
+    description:
+      "Night scenes leaning on contrast, quiet shadows, and handheld night mode on the Galaxy S24 Ultra.",
+    category: "lowlight",
+    location: "Ahmedabad, India",
+    year: "2026",
+    camera: "Samsung Galaxy S24 Ultra",
+    lens: "24mm main wide",
     settings: {
-      shutter: '1/15s',
-      aperture: 'f/1.7',
-      iso: '800',
+      shutter: "1/15s",
+      aperture: "f/1.7",
+      iso: "800",
     },
-    coverImage: lowlightImages[0] || 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
-    videoUrl: lowlightVideos[0]?.src || '',
-    images: lowlightImages.length > 0 ? lowlightImages : ['https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80'],
+    coverImage: lowlightImages[0] || "",
+    videoUrl: lowlightVideos[0]?.src || "",
+    images: lowlightImages,
     featured: true,
-    videos: lowlightVideos.map((v, idx) => ({
-      url: v.src,
-      title: v.title,
-      duration: '0:14',
-      resolution: '4K UltraHD',
-      category: 'Low Light',
-      thumbnail: lowlightImages[(idx + 1) % lowlightImages.length] || lowlightImages[0] || 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=80',
-      aspectRatio: v.aspectRatio,
-    })),
+    videos: mapVideos(lowlightVideos, lowlightImages, "Low Light"),
   },
 ];
 
-// Flat list of all videos
 export const allVideos: VideoItem[] = projects
-  .filter(p => p.videos && p.videos.length > 0)
-  .flatMap(p => p.videos!.map(v => ({ ...v, category: p.category })));
+  .filter((p) => p.videos && p.videos.length > 0)
+  .flatMap((p) => p.videos!);
 
-// Empty/simplified commercial data so we don't break import lines in files we disabled
 export const testimonials: Testimonial[] = [];
 export const services: Service[] = [];
-export const processSteps: any[] = [];
+export const processSteps: ProcessStep[] = [];
 
 export const personalInfo: PersonalInfo = {
-  name: 'Jignesh Prajapati',
-  title: 'Hobbyist Mobile Photographer',
-  tagline: 'Capturing everyday stories through the lens of a phone.',
-  bio: 'Jignesh Prajapati is a passionate hobbyist photographer based in Gujarat, India. He explores the beauty of the world using his smartphones, capturing fleeting moments of daily life, stunning landscapes, and night urban lights. With a minimal setup consisting of a Samsung Galaxy S21 FE and a Samsung Galaxy S24 Ultra, Jignesh proves that the best camera is indeed the one that\'s always in your pocket.',
-  creativePhilosophy: 'Mobile photography is about responsiveness and intimacy. Freed from bulky gear, I can blend into the surroundings and capture genuine, unstaged moments of life. For me, photography is not a business, it is a way to freeze time and appreciate the simple beauty of our surroundings.',
-  profileImage: '/me.jpg',
+  name: "Jignesh Prajapati",
+  title: "Mobile photographer",
+  tagline: "Everyday frames captured on a phone.",
+  bio: "Jignesh Prajapati is a hobbyist photographer based in Gujarat, India. He shoots street scenes, open landscapes, and night light using two phones — a Samsung Galaxy S21 FE and a Samsung Galaxy S24 Ultra.",
+  creativePhilosophy:
+    "Mobile photography is about staying observant and moving lightly. Without bulky gear, you can notice a shadow or a moment on the street and keep it before it disappears.",
+  profileImage: "/me.jpg",
   brands: [],
   socialLinks: {
-    instagram: 'https://instagram.com/jignesh_5049', // placeholder/hobby
-    youtube: 'https://youtube.com/@jignesh_5049',
-    behance: '',
-    location: 'Gujarat, India',
+    instagram: "https://instagram.com/jignesh_5049",
+    youtube: "https://youtube.com/@jignesh_5049",
+    behance: "",
+    location: "Gujarat, India",
   },
   stats: [
-    { label: 'Photos Captured', value: 79, suffix: '' },
-    { label: 'Videos Recorded', value: 14, suffix: '' },
-    { label: 'Devices Used', value: 2, suffix: '' },
-    { label: 'Active Years', value: 3, suffix: '+' },
+    { label: "Photos", value: localImages.length, suffix: "" },
+    { label: "Videos", value: localVideos.length, suffix: "" },
+    { label: "Phones", value: 2, suffix: "" },
+    { label: "Years shooting", value: 3, suffix: "+" },
   ],
   gear: [
-    { name: 'Samsung Galaxy S24 Ultra', spec: '200 MP quad camera, 5x & 10x optical telephoto', category: 'Body' },
-    { name: 'Samsung Galaxy S21 FE', spec: '12 MP triple camera with 3x optical zoom', category: 'Body' },
-    { name: 'Lightroom Mobile', spec: 'RAW mobile editing & color grading workflow', category: 'Accessories' },
-    { name: 'Mobile Gimbal & Tripod', spec: 'For stable video shots & long-exposure astrophotography', category: 'Accessories' }
+    {
+      name: "Samsung Galaxy S24 Ultra",
+      spec: "200 MP main sensor, 3x and 5x optical telephoto, Expert RAW",
+      category: "Phone",
+    },
+    {
+      name: "Samsung Galaxy S21 FE",
+      spec: "12 MP main camera with 3x optical telephoto, lightweight daily body",
+      category: "Phone",
+    },
+    {
+      name: "Lightroom Mobile",
+      spec: "RAW color grading, tonal curves, and contact-sheet curation",
+      category: "Software",
+    },
+    {
+      name: "Mobile gimbal and tripod",
+      spec: "Stabilized handheld video clips and steady night exposures",
+      category: "Support",
+    },
   ],
   timeline: [],
-  awards: []
+  awards: [],
 };
