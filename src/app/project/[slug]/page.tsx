@@ -135,9 +135,8 @@ export default function ProjectPage({ params }: ProjectPageProps) {
                 <div className="ui-media aspect-video">
                   {project.videoUrl ? (
                     <AmbientVideo
-                      poster={project.coverImage}
                       className="w-full h-full object-cover block"
-                      src={project.videoUrl}
+                      src={`${project.videoUrl}#t=0.1`}
                     />
                   ) : (
                     <img
@@ -233,9 +232,11 @@ export default function ProjectPage({ params }: ProjectPageProps) {
                           }`}
                           aria-label={`Play ${vid.title}`}
                         >
-                          <img
-                            src={vid.thumbnail}
-                            alt={vid.title}
+                          <video
+                            src={`${vid.url}#t=0.1`}
+                            muted
+                            playsInline
+                            preload="metadata"
                             className="absolute inset-0 w-full h-full object-cover"
                           />
                           <span className="absolute bottom-4 right-4 w-10 h-10 ui-control bg-bg-primary border-border-strong text-text-light flex items-center justify-center group-hover:bg-accent-gold group-hover:text-accent-contrast group-hover:border-transparent transition-[background-color,color] duration-150">

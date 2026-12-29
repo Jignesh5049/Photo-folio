@@ -8,8 +8,6 @@ import { TextReveal, WordReveal } from "../ui/TextReveal";
 import { smoothScrollTo } from "../providers/LenisProvider";
 import { EASE_OUT_EXPO, usePrefersReducedMotion } from "@/lib/motion";
 
-const heroPoster = "/video-posters/poster-01.jpg";
-
 export default function Hero() {
   const reducedMotion = usePrefersReducedMotion();
 
@@ -26,9 +24,8 @@ export default function Hero() {
         className="motion-reveal absolute inset-0 w-full h-full will-change-transform"
       >
         <AmbientVideo
-          poster={heroPoster}
           className="w-full h-full object-cover opacity-55"
-          src="/photos/WhatsApp%20Video%202026-07-16%20at%205.59.35%20PM.mp4"
+          src="/photos/WhatsApp%20Video%202026-07-16%20at%205.59.35%20PM.mp4#t=0.1"
         />
         <div
           className="absolute inset-0"

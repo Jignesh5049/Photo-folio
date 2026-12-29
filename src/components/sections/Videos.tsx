@@ -47,7 +47,7 @@ export default function Videos() {
     const video = videoRefs.current[id];
     if (video) {
       video.pause();
-      video.currentTime = 0;
+      video.currentTime = 0.1;
     }
   };
 
@@ -97,13 +97,12 @@ export default function Videos() {
                       ref={(el) => {
                         videoRefs.current[videoId] = el;
                       }}
-                      src={video.url}
-                      poster={video.thumbnail || undefined}
+                      src={`${video.url}#t=0.1`}
                       className="absolute inset-0 w-full h-full object-cover"
                       muted
                       loop
                       playsInline
-                      preload="none"
+                      preload="metadata"
                     />
 
                     <span className="absolute bottom-4 right-4 w-10 h-10 ui-control bg-bg-primary border-border-strong text-text-light flex items-center justify-center transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:bg-accent-gold group-hover:text-accent-contrast group-hover:border-transparent group-hover:scale-105">
